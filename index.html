@@ -1341,7 +1341,7 @@ body.ro .modal-b input::placeholder,body.ro .modal-b textarea::placeholder{color
       <div class="bk"><button class="btn-side" type="button" id="expBtn">Descargar respaldo</button><button class="btn-side" type="button" id="impBtn">Importar</button></div>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
       <button class="btn-side theme-btn" type="button" id="themeBtn"></button>
-      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 4 dic 2026 · espacios</div>
+      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 4 dic 2026 · espacios y PDF de antropometría</div>
       <div class="status" id="status"><i></i><span>Conectando…</span></div>
     </div>
   </aside>
@@ -3978,14 +3978,27 @@ const AN_PDF=[
   ['sum6',/^sumatori[oa] de 6 pliegues/],['sum8',/^sumatori[oa] de 8 pliegues/],['mgY',/^masa grasa \(kg\)/],['iam',/^indice adiposo muscular/],['imo',/^indice musculo oseo/]];
 /* minúsculas y sin tildes, pero conservando paréntesis y comas (normTxt los saca) */
 const nrmPdf=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+/* formato tabla (ej.: informe de composición corporal tipo planilla): etiqueta sin unidad y el valor al lado; se lee en orden porque "Muslo" y "Pantorrilla" aparecen como perímetro y como pliegue */
+const AN_TAB=[['peso',/^peso \(kg\)/],['talla',/^talla \(cm\)/],['tallaS',/^talla sentad/],
+  ['dBiac',/^biacromial/],['dTorT',/^torax transverso/],['dTorAP',/^torax antero-?posterior/],['dBiil',/^bi-?iliocrest/],['dHum',/^humer/],['dFem',/^femor|^femur/],
+  ['cCab',/^cabeza/],['cBra',/^brazo relajado/],['cAnt',/^antebrazo/],['cTor',/^torax mesoesternal/],['cCin',/^cintura/],['cMus',/^muslo( \((superior|maximo|1 cm)[^)]*\))?(?= -?\d|$| #)/],['cPan',/^(pantorrilla|pierna)/],
+  ['pTri',/^triceps/],['pSub',/^subescapular/],['pSupra',/^supra(espinal|iliaco)/],['pAbd',/^abdominal/],['pMus',/^muslo/],['pPan',/^(pantorrilla|pierna)/]];
+const AN_SEC=/^(basicos|diametros \(cm\)|perimetros \(cm\)|pliegues cutaneos \(mm\)|fraccionamiento 5 masas)\s+/;
+function parseAntroTab(N){const o={};let cur=0;
+  AN_TAB.forEach(([k,re])=>{for(let i=cur;i<N.length;i++){const l=N[i].replace(AN_SEC,'');const m=l.match(re);if(!m)continue;
+    const r=l.slice(m[0].length).replace(/^\S*/,'').replace(/^\s*\([^)]*\)/,'').match(/^\s*(-?\d+(?:[.,]\d+)?)(?!\s*%)/);cur=i+1;if(r)o[k]=parseFloat(r[1].replace(',','.'));break;}});
+  const ms=[['adip',/^masa adiposa/],['musc',/^masa muscular/],['resid',/^masa residual/],['osea',/^masa osea/],['piel',/^masa de la piel/]];
+  ms.forEach(([k,re])=>{const l=N.find(x=>re.test(x)&&/\d+(?:[.,]\d+)?%\s+-?\d/.test(x));if(l){const v=l.match(/\d+(?:[.,]\d+)?%\s+(-?\d+(?:[.,]\d+)?)/);if(v)o[k]=parseFloat(v[1].replace(',','.'));}});
+  return o;}
 function parseAntro(lines){
-  const N=lines.map(nrmPdf);const o={};
+  const N=lines.map(nrmPdf);let o={};
+  if(N.some(l=>/fecha de medicion/.test(l))&&N.some(l=>/^(pliegues cutaneos \(mm\) )?triceps -?\d/.test(l))){o=parseAntroTab(N);}else{
   AN_PDF.forEach(([k,re])=>{for(let i=0;i<N.length;i++){const m=N[i].match(re);if(!m)continue;
     let v=firstNum(N[i].slice(m.index+m[0].length));
     if(v==null)for(let j=1;j<=2&&v==null&&N[i+j]!=null;j++){if(AN_PDF.some(x=>x[1].test(N[i+j])))break;v=firstNum(N[i+j]);}
-    if(v!=null){o[k]=v;break;}}});
+    if(v!=null){o[k]=v;break;}}});}
   const all=N.join(' \n ');
-  const f=all.match(/fecha:?\s*(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(f)o.fecha=f[3]+'-'+f[2].padStart(2,'0')+'-'+f[1].padStart(2,'0');
+  const f=all.match(/fecha(?: de (?:medicion|evaluacion|toma))?:?\s*(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(f)o.fecha=f[3]+'-'+f[2].padStart(2,'0')+'-'+f[1].padStart(2,'0');
   const nm=lines.map(l=>l.match(/Nombre:\s*(.+?)(\s{2,}|\s+Evaluad|\s+Edad|$)/i)).find(Boolean);if(nm)o.nombre=nm[1].trim();
   const ev=lines.map(l=>l.match(/Evaluado por:\s*(.+?)(\s{2,}|\s+Edad|$)/i)).find(Boolean);if(ev)o.evaluador=ev[1].trim();
   return o;
