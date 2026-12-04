@@ -518,16 +518,25 @@ const LOCK=(()=>{const h=decodeURIComponent((location.hash||'').slice(1))||'';tr
 function go(cat){st.cat=cat;st.tab='rutina';st.asig=null;st.day=null;st.week=null;ls.set('pfat-cat',cat||'');try{history.replaceState(null,'',cat?'#'+cat:location.pathname);}catch(e){}render();window.scrollTo(0,0);}
 $('#back').onclick=()=>{if(!LOCK)go(null);};
 
+/* ---------- espacios (clubes y grupos) ---------- */
+function espOfCat(c){const id=!c?'cvm':isPersC(c)?(c.esp||c.id):(c.esp||'cvm');const L=(D.esp&&D.esp.list)||[];const e=L.find(x=>x.id===id)||{};
+  const base=id==='cvm'?{nombre:'CVM',sub:'Club Villa Mitre'}:id==='pers'?{nombre:'Personalizados'}:{nombre:(c&&c.nombre)||'Espacio'};return Object.assign({id},base,e);}
+function espIniImg(e){const n=String(e.nombre||'?').replace(/^(club|gym|gimnasio)\s+/i,'').split(/\s+/).filter(Boolean).slice(0,3).map(w=>w[0]).join('').toUpperCase()||'?';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="'+(e.color||'#1d3b8f')+'"/><text x="32" y="41" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="'+(n.length>2?22:26)+'" fill="#fff" text-anchor="middle">'+n.replace(/[<&]/g,'')+'</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+function espCrest(c,PC){const cr=document.querySelector('.top .crest');if(!cr)return;if(!cr.dataset.cvm)cr.dataset.cvm=cr.getAttribute('src');const e=espOfCat(c);
+  const want=e.img?e.img:e.id==='cvm'?cr.dataset.cvm:e.id==='pers'?'icon-tp-192.png':espIniImg(e);if(cr.getAttribute('src')!==want)cr.src=want;cr.classList.toggle('tp',PC||e.id!=='cvm');}
 function render(){
   if(!(D.ready.c&&D.ready.r&&D.ready.a))return;
   const c=st.cat&&catById(st.cat);
   if(!c){if(LOCK)return noCat();st.cat=null;return home();}
   const PC=isPersC(c);
   /* sin código no se ve nada: ni la rutina */
-  if(!regOk(getReg())){persChrome(PC);$('#back').hidden=!!LOCK||PC;$('#eye').textContent=PC?'Personalizado':(c.grupo||'Categoría');$('#ttl').textContent=PC?'Personalizados':c.nombre;$('#app').innerHTML=profileForm(getReg());return;}
-  {const cr=document.querySelector('.top .crest');if(cr){if(!cr.dataset.cvm)cr.dataset.cvm=cr.src;const want=PC?'icon-tp-192.png':cr.dataset.cvm;if(cr.getAttribute('src')!==want)cr.src=want;cr.classList.toggle('tp',PC);}}
-  $('#back').hidden=!!LOCK||PC;$('#eye').textContent=PC?'Personalizado':(c.grupo||'Categoría');$('#ttl').textContent=PC?(getReg().nombre||'Personalizados'):c.nombre;
-  persChrome(PC);
+  const E=espOfCat(c);const eyeC=(E.id!=='cvm'?E.nombre+' · ':'')+(c.grupo||'Categoría');
+  if(!regOk(getReg())){persChrome(PC,E);espCrest(c,PC);$('#back').hidden=!!LOCK||PC;$('#eye').textContent=PC?(E.id==='pers'?'Personalizado':E.nombre):eyeC;$('#ttl').textContent=PC?E.nombre:c.nombre;$('#app').innerHTML=profileForm(getReg());return;}
+  espCrest(c,PC);
+  $('#back').hidden=!!LOCK||PC;$('#eye').textContent=PC?(E.id==='pers'?'Personalizado':E.nombre):eyeC;$('#ttl').textContent=PC?(getReg().nombre||E.nombre):c.nombre;
+  persChrome(PC,E);
   const T=PC?[['rutina','Rutinas'],['an','Antropometría'],['ficha','Mi ficha']]:[['rutina','Rutina actual'],['reg','Mis registros']].concat(anList().length?[['an','Antropometría']]:[]);
   if(PC&&st.tab==='reg')st.tab='rutina';if(!T.some(t=>t[0]===st.tab))st.tab='rutina';
   let h='<div class="tabs'+(T.length>2?' t3':'')+'">'+T.map(t=>'<button class="'+(st.tab===t[0]?'on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
@@ -539,8 +548,10 @@ function noCat(){
   $('#app').innerHTML='<div class="empty"><b>No encontramos tu categoría</b>Pedile a tu preparadora física que te mande el link de nuevo.</div>';
 }
 function home(){
-  $('#back').hidden=true;$('#eye').textContent='Club Villa Mitre';$('#ttl').innerHTML='Elegí tu <b>categoría</b>';
-  const groups={};D.cats.filter(c=>!isPersC(c)).sort((a,b)=>(a.orden||0)-(b.orden||0)).forEach(c=>{(groups[c.grupo||'Otras']=groups[c.grupo||'Otras']||[]).push(c);});
+  $('#back').hidden=true;espCrest(null,false);persChrome(false,null);
+  const all=D.cats.filter(c=>!isPersC(c)&&!(espOfCat(c).oculto));const clubs=[...new Set(all.map(c=>espOfCat(c).id))];const multi=clubs.length>1;
+  $('#eye').textContent=multi?'TrainingPro':'Club Villa Mitre';if(!multi&&clubs[0]&&clubs[0]!=='cvm'){$('#eye').textContent=espOfCat(all[0]).sub||espOfCat(all[0]).nombre;espCrest(all[0],false);}$('#ttl').innerHTML='Elegí tu <b>categoría</b>';
+  const groups={};all.sort((a,b)=>(clubs.indexOf(espOfCat(a).id)-clubs.indexOf(espOfCat(b).id))||((a.orden||0)-(b.orden||0))).forEach(c=>{const k=(multi?espOfCat(c).nombre+' · ':'')+(c.grupo||'Otras');(groups[k]=groups[k]||[]).push(c);});
   let h='';
   Object.keys(groups).forEach(g=>{
     h+='<div class="grp-t">'+esc(g)+'</div><div class="cat-grid">'+groups[g].map(c=>{const n=asigFor(c.id).filter(a=>a.desde<=TODAY).length;
@@ -687,10 +698,10 @@ function profileForm(R){
 /* ================= PERSONALIZADOS: WhatsApp, ficha médica y molestias ================= */
 const WA_NUM='5492915164817';
 let ICON_CVM=null;
-function persChrome(PC){
+function persChrome(PC,E){
   const wa=document.getElementById('waBtn');
   document.body.classList.toggle('has-wa',PC);if(wa){wa.hidden=!PC;if(PC){const R=getReg();wa.href='https://wa.me/'+WA_NUM+'?text='+encodeURIComponent('Hola profe! '+(R.nom?'Soy '+R.nom+'. ':'')+'Tengo una duda con respecto a ');}}
-  document.title=PC?'TrainingPro · Personalizados':'CVM · Rutinas';
+  document.title=PC?'TrainingPro · '+(E&&E.id!=='pers'?E.nombre:'Personalizados'):((E&&E.id!=='cvm'?E.nombre:'CVM')+' · Rutinas');
   const ic=document.querySelector('link[rel="icon"]');if(ic){if(!ICON_CVM)ICON_CVM=ic.href;const w=PC?'icon-tp-192.png':ICON_CVM;if(ic.getAttribute('href')!==w)ic.href=w;}
 }
 const ZONAS=['Cuello','Hombro','Codo','Muñeca / mano','Espalda alta','Zona lumbar','Cadera','Muslo','Rodilla','Pierna / gemelo','Tobillo','Pie','Otra'];
@@ -948,7 +959,7 @@ if(!FB()){try{const L=ls.get('pfclub-local',{});bajaCheck((L.registrosAtletas||{
 const fromHash=decodeURIComponent((location.hash||'').slice(1));
 st.cat=LOCK||(fromHash==='todas'?'':fromHash)||(fromHash==='todas'?null:ls.get('pfat-cat',''))||null;
 watch('categorias',a=>{D.cats=a;D.ready.c=1;render();});
-watch('rutinas',a=>{D.fov=a.find(r=>r.id==='tp_fichas')||null;a=a.filter(r=>r.id!=='tp_fichas');D.rut=a;D.ready.r=1;render();});
+watch('rutinas',a=>{D.fov=a.find(r=>r.id==='tp_fichas')||null;D.esp=a.find(r=>r.id==='tp_espacios')||null;a=a.filter(r=>!String(r.id).startsWith('tp_'));D.rut=a;D.ready.r=1;render();});
 watch('asignaciones',a=>{D.asig=a;D.ready.a=1;render();});
 window.addEventListener('hashchange',()=>{if(LOCK)return;const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==st.cat)go(h);});
 })();
