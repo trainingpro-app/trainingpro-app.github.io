@@ -533,6 +533,16 @@ th button.linkish{background:none;border:0;padding:0;font:inherit;color:inherit;
 .team-pick{display:grid;gap:6px;background:var(--surface-2);border-radius:8px;padding:8px 10px;margin-top:6px}
 .modal.wide{width:min(1000px,100%)}
 /* editor de rutinas: ocupa toda la pantalla (menos el menú lateral si está abierto) */
+.rt-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 12px}.rt-seg button{border:0;background:var(--surface);color:var(--ink);padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.rt-seg button.on{background:var(--ink);color:var(--surface)}
+.rt-f{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 12px}.rt-f .field{min-width:150px;flex:0 1 220px;margin:0}.rt-pr{margin-left:auto}.rt-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.rt-ch{border:1px solid var(--line);border-radius:20px;padding:6px 12px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink-2);cursor:pointer}.rt-ch.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:600}
+.rt-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:4px 0 10px}.rt-ey{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:700}.rt-h{font-family:var(--f-disp);font-weight:800;font-size:24px;text-transform:uppercase;line-height:1.1}
+.rt-brand{display:flex;gap:8px;align-items:center}.rt-brand img{width:36px;height:36px;border-radius:9px}.rt-brand b{display:block;font-size:14px;color:var(--ink)}.rt-brand b span{color:var(--accent)}.rt-brand small{font-size:11px;color:var(--ink-3)}
+#cj_b,#rt_out{min-width:0;max-width:100%}.rt-wrap{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch}
+.rt-t{border-collapse:collapse;font-size:13px;width:100%}.rt-t th,.rt-t td{padding:7px 6px;text-align:center;border-bottom:1px solid rgba(0,0,0,.07);white-space:nowrap;font-variant-numeric:tabular-nums}.rt-t th{font-size:12px;font-weight:800}
+.rt-t .rt-st{text-align:left;position:sticky;left:0;z-index:1;background:var(--surface);color:var(--ink);font-weight:600;padding-left:10px;min-width:130px;border-right:1px solid var(--line)}
+.rt-t th.rt-st,.rt-t th.rt-rm{background:#0D110E;color:#fff}.rt-t .rt-rm{font-weight:800;background:var(--bg);color:var(--ink);border-right:2px solid #0D110E}
+.rt-miss{margin:8px 0 0}.rt-pr .btn{white-space:nowrap}@media(max-width:560px){.rt-pr{margin-left:0}.rt-f .field{flex:1 1 100%}.rt-t .rt-st{min-width:110px}}
 .modal-wrap.full{justify-content:stretch;background:transparent}
 .modal-wrap.full .modal{width:100%;max-width:none}
 body.side-open .modal-wrap.full{left:264px}
@@ -1341,7 +1351,7 @@ body.ro .modal-b input::placeholder,body.ro .modal-b textarea::placeholder{color
       <div class="bk"><button class="btn-side" type="button" id="expBtn">Descargar respaldo</button><button class="btn-side" type="button" id="impBtn">Importar</button></div>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
       <button class="btn-side theme-btn" type="button" id="themeBtn"></button>
-      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 4 dic 2026 · espacios y PDF de antropometría</div>
+      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 15 dic 2026 · tabla de %RM</div>
       <div class="status" id="status"><i></i><span>Conectando…</span></div>
     </div>
   </aside>
@@ -3336,12 +3346,71 @@ document.getElementById('view').addEventListener('click',async e=>{const t=e.tar
   const ig=t.closest('[data-chig]');if(ig){const a=S.asigAll.find(x=>x.id===ig.dataset.chig);if(!a)return;const list=(a.ignorar||[]).concat(JSON.parse(ig.dataset.chn).map(x=>ig.dataset.chj+'|'+TPF.norm(x)));a.ignorar=list;await Store.patch('asignaciones',a.id,{ignorar:list});render();return;}
   const rm=t.closest('[data-chrm]');if(rm){await rmCambio(rm.dataset.chrm,+rm.dataset.chi);toast('Cambio quitado');render();}
 });
+/* ---------- tabla de %RM: por grupo (categoría + ejercicio) o por persona (sus ejercicios testeados) ---------- */
+const RT_P=[95,90,85,80,75,70,65,60,55,50,45,40,35,30];
+const RT_RD=[[0,'Sin redondear'],[0.5,'0,5 kg'],[1,'1 kg'],[2,'2 kg'],[2.5,'2,5 kg'],[5,'5 kg']];
+const RT={loaded:false,loading:false,tes:[],jug:[],modo:ls.get('pf-rt-modo','grp'),cat:'',ex:'',jid:'',off:{},rd:ls.get('pf-rt-rd',2.5)};
+function rtCol(p){if(p===95)return ['#E53935','#fff'];if(p===90)return ['#FB8C00','#fff'];if(p===85)return ['#FDD835','#1a1a1a'];if(p===80)return ['#64B5F6','#0d2a45'];if(p===75)return ['#B3E5FC','#0d2a45'];
+  const l=Math.round(40+(70-p)/40*45);return ['hsl(145,70%,'+l+'%)',l<58?'#fff':'#0D3B1E'];}
+async function rtLoad(done){if(RT.loaded||RT.loading)return;RT.loading=true;
+  try{const t=await Store.getAll('testeos'),j=await Store.getAll('jugadores');RT.tes=Object.keys(t).map(id=>Object.assign({id},t[id]));RT.jug=Object.keys(j).map(id=>Object.assign({id},j[id])).filter(x=>!x.baja);RT.loaded=true;}catch(e){RT.err=true;}
+  RT.loading=false;if(done)done();}
+function rtRound(v){const r=+RT.rd;return r>0?Math.round(v/r)*r:Math.round(v*10)/10;}
+/* último RM (en kg) de un jugador en un test */
+function rtLast(jid,key){let o=null;RT.tes.filter(t=>t.ejercicio===key&&t.fecha).sort((a,b)=>a.fecha.localeCompare(b.fecha)).forEach(t=>{const v=(t.valores||{})[jid];if(v!==''&&v!=null&&+v>0)o={rm:+v,est:+((t.reps||{})[jid]||1)>1,f:t.fecha};});return o;}
+function rtExName(key){const e=allExercises(true).find(x=>x.k===key);if(e)return e.n;const t=RT.tes.find(x=>x.ejercicio===key&&x.nombre);return t?t.nombre:key;}
+function rtIsKg(key){const e=allExercises(true).find(x=>x.k===key);if(e)return e.u==='kg';const t=RT.tes.find(x=>x.ejercicio===key);return !!t&&t.unidad==='kg';}
+function rtCats(){return S.cats.slice().sort((a,b)=>(isPersC(a)-isPersC(b))||(a.orden||0)-(b.orden||0));}
+function rtCatLbl(c){const e=espById(catEsp(c));return (isPersC(c)?'':(e&&e.id!=='cvm'?e.nombre+' · ':''))+c.nombre;}
+function rtTable(first,rows){
+  let h='<div class="rt-wrap"><table class="rt-t"><thead><tr><th class="rt-st">'+first+'</th><th class="rt-rm">1RM</th>'+RT_P.map(p=>{const c=rtCol(p);return '<th style="background:'+c[0]+';color:'+c[1]+'">'+p+'%</th>';}).join('')+'</tr></thead><tbody>';
+  rows.forEach(r=>{h+='<tr><td class="rt-st">'+esc(r.n)+'</td><td class="rt-rm">'+(r.est?'≈':'')+fmtN(r.rm)+'</td>'+RT_P.map(p=>{const c=rtCol(p);return '<td style="background:'+c[0]+';color:'+c[1]+'">'+fmtN(rtRound(r.rm*p/100))+'</td>';}).join('')+'</tr>';});
+  return h+'</tbody></table></div>';}
+function rtBody(){
+  if(!RT.loaded){if(RT.err)return '<p class="tiny">No pude traer los testeos. Revisá la conexión y volvé a abrir esta pestaña.</p>';return '<p class="tiny">Cargando testeos…</p>';}
+  const cats=rtCats();if(!RT.cat||!cats.some(c=>c.id===RT.cat))RT.cat=S.cat&&cats.some(c=>c.id===S.cat)?S.cat:(cats[0]||{}).id||'';
+  const jugs=RT.jug.filter(j=>j.cat===RT.cat).sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),'es'));
+  const cTes=RT.tes.filter(t=>t.cat===RT.cat||jugs.some(j=>(t.valores||{})[j.id]!=null));
+  const keys=[...new Set(cTes.map(t=>t.ejercicio))].filter(rtIsKg).sort((a,b)=>rtExName(a).localeCompare(rtExName(b),'es'));
+  const cat=S.cats.find(c=>c.id===RT.cat);
+  let h='<div class="rt-seg"><button type="button" class="'+(RT.modo==='grp'?'on':'')+'" data-rtm="grp">Por grupo</button><button type="button" class="'+(RT.modo==='per'?'on':'')+'" data-rtm="per">Por persona</button></div>';
+  let chips='';h+='<div class="rt-f"><div class="field"><label for="rt_c">Categoría / grupo</label><select id="rt_c">'+cats.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===RT.cat?' selected':'')+'>'+esc(rtCatLbl(c))+'</option>').join('')+'</select></div>';
+  let sub='',tbl='';
+  if(RT.modo==='grp'){
+    if(!keys.includes(RT.ex))RT.ex=keys[0]||'';
+    h+='<div class="field"><label for="rt_e">Ejercicio</label><select id="rt_e">'+(keys.length?keys.map(k=>'<option value="'+esc(k)+'"'+(k===RT.ex?' selected':'')+'>'+esc(rtExName(k))+'</option>').join(''):'<option value="">Sin tests en kilos</option>')+'</select></div>';
+    if(RT.ex){const rows=[],miss=[];jugs.forEach(j=>{const l=rtLast(j.id,RT.ex);if(l)rows.push({n:j.nombre||'Sin nombre',rm:l.rm,est:l.est});else miss.push(j.nombre||'Sin nombre');});
+      rows.sort((a,b)=>b.rm-a.rm);sub=(cat?rtCatLbl(cat):'')+' · '+rtExName(RT.ex);
+      tbl=rows.length?rtTable('Nombre',rows):'<p class="tiny">Nadie de esta categoría tiene un test de '+esc(rtExName(RT.ex))+'.</p>';
+      if(miss.length&&rows.length)tbl+='<p class="tiny rt-miss">Sin test de este ejercicio: '+esc(miss.join(', '))+'</p>';}
+    else tbl='<p class="tiny">Esta categoría todavía no tiene tests en kilos. Se cargan en la pestaña Testeos.</p>';
+  }else{
+    if(!jugs.some(j=>j.id===RT.jid))RT.jid=(jugs[0]||{}).id||'';
+    h+='<div class="field"><label for="rt_j">Jugador / alumno</label><select id="rt_j">'+(jugs.length?jugs.map(j=>'<option value="'+esc(j.id)+'"'+(j.id===RT.jid?' selected':'')+'>'+esc(j.nombre||'Sin nombre')+'</option>').join(''):'<option value="">Sin jugadores</option>')+'</select></div>';
+    const j=jugs.find(x=>x.id===RT.jid);
+    if(j){const all=[...new Set(RT.tes.map(t=>t.ejercicio))].filter(rtIsKg).map(k=>({k,l:rtLast(j.id,k)})).filter(x=>x.l).sort((a,b)=>rtExName(a.k).localeCompare(rtExName(b.k),'es'));
+      const off=RT.off[j.id]||{};sub=(cat?rtCatLbl(cat):'')+' · '+(j.nombre||'');
+      if(all.length){chips='<div class="rt-chips"><span class="tiny">Ejercicios a incluir:</span>'+all.map(x=>'<button type="button" class="rt-ch'+(off[x.k]?'':' on')+'" data-rtx="'+esc(x.k)+'">'+(off[x.k]?'':'✓ ')+esc(rtExName(x.k))+'</button>').join('')+'</div>';
+        const rows=all.filter(x=>!off[x.k]).map(x=>({n:rtExName(x.k),rm:x.l.rm,est:x.l.est}));
+        tbl=rows.length?rtTable('Ejercicio',rows):'<p class="tiny">Marcá al menos un ejercicio.</p>';}
+      else tbl='<p class="tiny">'+esc(j.nombre||'Este jugador')+' todavía no tiene tests en kilos.</p>';}
+  }
+  h+='<div class="field"><label for="rt_r">Redondeo</label><select id="rt_r">'+RT_RD.map(r=>'<option value="'+r[0]+'"'+(+r[0]===+RT.rd?' selected':'')+'>'+r[1]+'</option>').join('')+'</select></div>'+
+    '<div class="field rt-pr"><button type="button" class="btn" data-rtprint>🖨 Imprimir / PDF</button></div></div>'+chips;
+  RT.sub=sub;
+  return h+'<div id="rt_out"><div class="rt-hd"><div><div class="rt-ey">'+esc(sub)+'</div><div class="rt-h">Tabla de %RM</div></div><div class="rt-brand"><img src="icon-tp-192.png" alt=""><span><b>Training<span>Pro</span></b><small>Tabla de %RM</small></span></div></div>'+tbl+'</div>'+
+    '<p class="tiny">Usa el último test de cada uno. ≈ = RM estimado a partir de kilos × repeticiones. Redondeo de '+(+RT.rd>0?fmtN(+RT.rd)+' kg':'0,1 kg')+' (elegilo según los discos del gimnasio).</p>';
+}
+function rtPrint(){const o=document.getElementById('rt_out');if(!o)return;const w=window.open('','_blank');if(!w){toast('Permití ventanas emergentes para imprimir');return;}
+  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><base href="'+location.href+'"><title>Tabla de %RM · '+esc(RT.sub||'')+'</title><style>'+css+'\nbody{background:#fff!important;padding:18px;overflow:visible!important}.rt-wrap{overflow:visible!important}.rt-t{font-size:11px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:landscape;margin:10mm}</style></head><body>'+o.outerHTML+'</body></html>');
+  w.document.close();const go=()=>{w.focus();w.print();};const im=w.document.querySelector('img');if(im&&!im.complete){im.onload=go;im.onerror=go;}else setTimeout(go,250);}
 /* ================= caja de herramientas: %RM · RIR · RPE, 1RM, ajustes, checklist ================= */
 const rirToRpe=t=>{const R=numsOf(t).filter(x=>x>=0&&x<=10);if(!R.length)return '';const a=10-Math.max(...R),b=10-Math.min(...R);return a===b?String(a):a+'-'+b;};
 const e1rm=(kg,r,q)=>kg>0&&r>0?kg*(1+(r+(q>0?q:0))/30):null;
 function openCaja(tab){
   tab=tab||'eq';const st={r:8,i:2,m:'',kg:80,rr:8,q:2};
-  const tabs=[['eq','Equivalencias %RM · RIR · RPE'],['rm','Calculadora 1RM'],['aj','Ajustar y progresar'],['ck','Checklist técnica']];
+  const tabs=[['eq','Equivalencias %RM · RIR · RPE'],['tb','Tabla de %RM'],['rm','Calculadora 1RM'],['aj','Ajustar y progresar'],['ck','Checklist técnica']];
   const eqHtml=()=>{const p=pctN(st.r+st.i);const m=+st.m;
     let t='<table class="cj-t"><thead><tr><th>Reps</th>'+[0,1,2,3,4].map(x=>'<th>RIR '+x+'<small>RPE '+(10-x)+(x===4?' o –':'')+'</small></th>').join('')+'</tr></thead><tbody>';
     [1,2,3,4,5,6,7,8,10,12,15].forEach(rr=>{t+='<tr><td><b>'+rr+'</b></td>'+[0,1,2,3,4].map(x=>'<td class="'+(rr===st.r&&x===st.i?'sel':(x>=1&&x<=3?'hl':''))+'" data-cjr="'+rr+'" data-cji="'+x+'">'+Math.round(pctN(rr+x))+' %'+(m>0?'<small>'+fmtN(Math.round(m*pctN(rr+x)/100/2.5)*2.5)+' kg</small>':'')+'</td>').join('')+'</tr>';});
@@ -3370,14 +3439,20 @@ function openCaja(tab){
     ['Zona media',['Pelvis y columna quietas','Respiración continua','Cadera alineada en las planchas']],
     ['Antes de subir la carga',['Todas las reps con la misma técnica','Dolor que no pase de 3 sobre 10','RPE dentro de lo planificado']]]
     .map(g=>'<div><b>'+g[0]+'</b><ul>'+g[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('')+'</div><p class="tiny">Si falla uno, corregilo antes de subir la carga. Cada ejercicio además tiene su ficha (la ⓘ).</p>';
-  const body=()=>'<div class="cj-tabs">'+tabs.map(t=>'<button type="button" class="'+(t[0]===tab?'on':'')+'" data-cjt="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="cj_b">'+({eq:eqHtml,rm:rmHtml,aj:ajHtml,ck:ckHtml}[tab])()+'</div>';
+  const body=()=>'<div class="cj-tabs">'+tabs.map(t=>'<button type="button" class="'+(t[0]===tab?'on':'')+'" data-cjt="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="cj_b">'+({eq:eqHtml,tb:rtBody,rm:rmHtml,aj:ajHtml,ck:ckHtml}[tab])()+'</div>';
   openModal(modalHead('Caja de herramientas','Cargas y esfuerzo')+'<div class="modal-b">'+body()+'</div><div class="modal-f"><div class="grow"></div><button class="btn pri" data-close>Cerrar</button></div>',mw=>{
     mw.classList.add('full');const mb=mw.querySelector('.modal-b');
     const redraw=()=>{const f=document.activeElement&&document.activeElement.id;mb.innerHTML=body();if(f){const el=mb.querySelector('#'+f);if(el&&el.tagName==='INPUT'){el.focus();const v=el.value;el.value='';el.value=v;}}};
-    mb.addEventListener('click',e=>{const t=e.target.closest('[data-cjt]');if(t){tab=t.dataset.cjt;return redraw();}
+    const rtGo=()=>{if(tab==='tb'&&!RT.loaded)rtLoad(()=>{if(tab==='tb'&&document.body.contains(mb))redraw();});};rtGo();
+    mb.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;if(!/^rt_/.test(id))return;
+      if(id==='rt_c')RT.cat=v;else if(id==='rt_e')RT.ex=v;else if(id==='rt_j')RT.jid=v;else if(id==='rt_r'){RT.rd=+v;ls.set('pf-rt-rd',RT.rd);}redraw();});
+    mb.addEventListener('click',e=>{const t=e.target.closest('[data-cjt]');if(t){tab=t.dataset.cjt;redraw();return rtGo();}
+      const m=e.target.closest('[data-rtm]');if(m){RT.modo=m.dataset.rtm;ls.set('pf-rt-modo',RT.modo);return redraw();}
+      const x=e.target.closest('[data-rtx]');if(x){const o=RT.off[RT.jid]=RT.off[RT.jid]||{};o[x.dataset.rtx]=!o[x.dataset.rtx];return redraw();}
+      if(e.target.closest('[data-rtprint]'))return rtPrint();
       const c=e.target.closest('[data-cjr]');if(c){st.r=+c.dataset.cjr;st.i=+c.dataset.cji;return redraw();}});
     mb.addEventListener('input',e=>{const id=e.target.id,v=e.target.value;
-      if(id==='cj_r')st.r=+v;else if(id==='cj_i')st.i=+v;else if(id==='cj_m')st.m=v;else if(id==='cj_kg')st.kg=v;else if(id==='cj_rr')st.rr=+v||1;else if(id==='cj_q')st.q=+v;else return;redraw();});
+      if(/^rt_/.test(id))return;if(id==='cj_r')st.r=+v;else if(id==='cj_i')st.i=+v;else if(id==='cj_m')st.m=v;else if(id==='cj_kg')st.kg=v;else if(id==='cj_rr')st.rr=+v||1;else if(id==='cj_q')st.q=+v;else return;redraw();});
   });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-caja]')){openCaja();if(window.innerWidth<=860&&typeof setSide==='function')setSide(false);}});
