@@ -538,6 +538,10 @@ th button.linkish{background:none;border:0;padding:0;font:inherit;color:inherit;
 .rt-ch{border:1px solid var(--line);border-radius:20px;padding:6px 12px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink-2);cursor:pointer}.rt-ch.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:600}
 .rt-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:4px 0 10px}.rt-ey{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:700}.rt-h{font-family:var(--f-disp);font-weight:800;font-size:24px;text-transform:uppercase;line-height:1.1}
 .rt-brand{display:flex;gap:8px;align-items:center}.rt-brand img{width:36px;height:36px;border-radius:9px}.rt-brand b{display:block;font-size:14px;color:var(--ink)}.rt-brand b span{color:var(--accent)}.rt-brand small{font-size:11px;color:var(--ink-3)}
+.hp-t{border-collapse:collapse;font-size:14px;width:100%}.hp-t th,.hp-t td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hp-t th{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:#0D110E;color:#fff}.hp-t td:first-child,.hp-t th:first-child{text-align:left;position:sticky;left:0;z-index:1}.hp-t td:first-child{font-weight:600;background:var(--surface)}
+.hp-t td.hp-big{font-size:18px;font-weight:900;color:var(--accent);background:var(--accent-soft)}.hp-t td.hp-big small{display:block;font-size:11px;font-weight:600;color:var(--ink-2)}.hp-mut{color:var(--ink-3)}
+.hp-gi{margin:-4px 0 10px}#hp_out{min-width:0;max-width:100%}
 #cj_b,#rt_out{min-width:0;max-width:100%}.rt-wrap{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch}
 .rt-t{border-collapse:collapse;font-size:13px;width:100%}.rt-t th,.rt-t td{padding:7px 6px;text-align:center;border-bottom:1px solid rgba(0,0,0,.07);white-space:nowrap;font-variant-numeric:tabular-nums}.rt-t th{font-size:12px;font-weight:800}
 .rt-t .rt-st{text-align:left;position:sticky;left:0;z-index:1;background:var(--surface);color:var(--ink);font-weight:600;padding-left:10px;min-width:130px;border-right:1px solid var(--line)}
@@ -1351,7 +1355,7 @@ body.ro .modal-b input::placeholder,body.ro .modal-b textarea::placeholder{color
       <div class="bk"><button class="btn-side" type="button" id="expBtn">Descargar respaldo</button><button class="btn-side" type="button" id="impBtn">Importar</button></div>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
       <button class="btn-side theme-btn" type="button" id="themeBtn"></button>
-      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 15 dic 2026 · tabla de %RM</div>
+      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 18 dic 2026 · pasadas y continuos 30-15</div>
       <div class="status" id="status"><i></i><span>Conectando…</span></div>
     </div>
   </aside>
@@ -3405,12 +3409,78 @@ function rtPrint(){const o=document.getElementById('rt_out');if(!o)return;const 
   const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
   w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><base href="'+location.href+'"><title>Tabla de %RM · '+esc(RT.sub||'')+'</title><style>'+css+'\nbody{background:#fff!important;padding:18px;overflow:visible!important}.rt-wrap{overflow:visible!important}.rt-t{font-size:11px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:landscape;margin:10mm}</style></head><body>'+o.outerHTML+'</body></html>');
   w.document.close();const go=()=>{w.focus();w.print();};const im=w.document.querySelector('img');if(im&&!im.complete){im.onload=go;im.onerror=go;}else setTimeout(go,250);}
+/* ---------- planilla 30-15: pasadas (hasta 30") por vIFT y continuos (cancha / outdoor) por VAM = vIFT ÷ 1,2 ---------- */
+const HP_KEY='ift-30-15';
+const HP={modo:ls.get('pf-hp-modo','pas'),lugar:ls.get('pf-hp-lugar','cancha'),pct:95,t:15,pausa:'15" pasiva',mod:'40',cpct:85,cs:360,tramo:ls.get('pf-hp-tramo',28),giros:true,opct:75,os:1200,lap:ls.get('pf-hp-lap',400),serie:''};
+const HP_PAS=[['Central · 30"–15" al 90 %',90,30,'15" pasiva','recta','2–3 series de 7–8\''],['Central · 15"–15" al 100 %',100,15,'15" pasiva','recta','2–3 series de 10\''],['Central · 15"–15" al 95 %',95,15,'15" al 25 %','40','2 series de 15\''],['Central · 30"–30" al 93 %',93,30,'30" pasiva','40','2–3 series de 12\''],
+  ['Periférica · 20"–20" al 95 %',95,20,'20" pasiva','recta','2 series de 7–8\''],['Periférica · 20"–20" al 90 %',90,20,'20" al 45 %','30','2 series de 7–8\''],['Periférica · 15"–15" al 100 %',100,15,'15" pasiva','40','2 series de 7–8\''],['Periférica · 10"–10" al 90 %',90,10,'10" pasiva','10','2 series de 6\''],['Periférica · 10"–10" al 95 %',95,10,'10" pasiva','recta','2 series de 6\'']];
+const HP_CON=[['Continuo 20\' al 70 %',70,1200,''],['Continuo 10\' al 80 %',80,600,''],['Continuo 6\' al 85 %',85,360,''],['1\'–1\' al 100 %',100,60,'10–15 × 1\' con 1\' de pausa'],['2\'–2\' al 100 %',100,120,'6–10 × 2\' con 2\' de pausa'],['3\'–3\' al 100 %',100,180,'5–8 × 3\' con 2\'–3\' de pausa'],['2\'–1\' al 95 %',95,120,'6–10 × 2\' con 1\' de pausa'],['3\'–6\' al 105 %',105,180,'5–8 × 3\' con 6\' de pausa']];
+const HP_SECS=[30,45,60,90,120,150,180,240,300,360,420,480,540,600,720,900,1200,1500,1800,2400,2700,3600];
+function hpDur(s){s=Math.round(s);if(s<60)return s+'"';const m=Math.floor(s/60),r=s%60;return m+'\''+(r?String(r).padStart(2,'0')+'"':'');}
+function hpSeg(s){return fmtN(Math.round(s*10)/10)+'"';}
+function hpPace(sec){sec=Math.round(sec);return Math.floor(sec/60)+'\''+String(sec%60).padStart(2,'0')+'"';}
+/* ida y vuelta como la hoja de Buchheit: 0,7" menos por cada cambio de dirección */
+function hpShuttle(vs,t,D){const E=vs*t;const H=Math.floor(E/D);const G=vs*(t-H*0.7);const J=G<H*D?H-1:H;const K=vs*(t-J*0.7);const L=K<J*D?J-1:J;const M=vs*(t-L*0.7);return {n:Math.max(0,L),extra:Math.max(0,M-Math.max(0,L)*D)};}
+function hpRows(){const jugs=RT.jug.filter(j=>j.cat===RT.cat).sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),'es'));const rows=[],miss=[];
+  jugs.forEach(j=>{const l=rtLast(j.id,HP_KEY);if(l)rows.push({j,v:l.rm,f:l.f});else miss.push(j.nombre||'Sin nombre');});rows.sort((a,b)=>b.v-a.v);return {rows,miss};}
+function hpOpts(arr,cur,lbl){return arr.map(x=>'<option value="'+x+'"'+(+x===+cur?' selected':'')+'>'+lbl(x)+'</option>').join('');}
+function hpMsg(r){const vam=r.v/1.2,vs=vam/3.6*HP.cpct/100,D=+HP.tramo||28;const n=Math.ceil(HP.giros?vs*HP.cs/(D+0.7*vs):vs*HP.cs/D);
+  return {n,cada:HP.cs/n,txt:'Hola '+String(r.j.nombre||'').split(' ')[0]+'! Hoy hacemos un continuo de '+(HP.cs%60?hpDur(HP.cs):(HP.cs/60)+(HP.cs===60?' minuto':' minutos'))+' al '+HP.cpct+' % de tu VAM. Para trabajar a esa intensidad tenés que completar como mínimo '+n+' canchas (cada una es un largo de '+fmtN(D)+' m), más o menos una cada '+fmtN(Math.round(HP.cs/n*10)/10)+' segundos. 💪'};}
+function hpBody(){
+  if(!RT.loaded)return RT.err?'<p class="tiny">No pude traer los testeos. Revisá la conexión y volvé a abrir esta pestaña.</p>':'<p class="tiny">Cargando testeos…</p>';
+  const cats=rtCats();if(!RT.cat||!cats.some(c=>c.id===RT.cat))RT.cat=S.cat&&cats.some(c=>c.id===S.cat)?S.cat:(cats[0]||{}).id||'';
+  const cat=S.cats.find(c=>c.id===RT.cat);const cn=cat?rtCatLbl(cat):'';const {rows,miss}=hpRows();
+  let h='<div class="rt-seg"><button type="button" class="'+(HP.modo==='pas'?'on':'')+'" data-hpm="pas">Pasadas (hasta 30")</button><button type="button" class="'+(HP.modo==='con'?'on':'')+'" data-hpm="con">Continuo / pasadas largas</button></div>';
+  if(HP.modo==='con')h+=' <div class="rt-seg"><button type="button" class="'+(HP.lugar==='cancha'?'on':'')+'" data-hpl="cancha">🏀 En cancha</button><button type="button" class="'+(HP.lugar==='out'?'on':'')+'" data-hpl="out">🌳 Outdoor</button></div>';
+  h+='<div class="rt-f"><div class="field"><label for="hp_c">Categoría / grupo</label><select id="hp_c">'+cats.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===RT.cat?' selected':'')+'>'+esc(rtCatLbl(c))+'</option>').join('')+'</select></div>';
+  let ey='',tit='',tbl='',chips='',nota='';
+  if(HP.modo==='pas'){
+    h+='<div class="field"><label for="hp_p">% vIFT</label><select id="hp_p">'+hpOpts([70,75,80,85,88,90,93,95,100,105,110,115,120],HP.pct,x=>x+' %')+'</select></div>'+
+      '<div class="field"><label for="hp_t">Tiempo de carrera</label><select id="hp_t">'+hpOpts([5,10,15,20,25,30],HP.t,x=>x+'"')+'</select></div>'+
+      '<div class="field"><label for="hp_pa">Pausa</label><input id="hp_pa" value="'+esc(HP.pausa)+'" placeholder="Ej: 15&quot; pasiva"></div>'+
+      '<div class="field"><label for="hp_mo">Modalidad</label><select id="hp_mo">'+[['recta','Línea recta'],['40','Ida y vuelta · 40 m'],['30','Ida y vuelta · 30 m'],['28','Ida y vuelta · 28 m (cancha)'],['20','Ida y vuelta · 20 m'],['14','Ida y vuelta · 14 m (media cancha)'],['10','Ida y vuelta · 10 m']].map(o=>'<option value="'+o[0]+'"'+(o[0]===String(HP.mod)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>';
+    chips='<div class="rt-chips"><span class="tiny">Atajos (Buchheit):</span>'+HP_PAS.map((p,i)=>'<button type="button" class="rt-ch'+(HP.pct===p[1]&&HP.t===p[2]&&String(HP.mod)===p[4]&&HP.pausa===p[3]?' on':'')+'" data-hpp="'+i+'" title="'+esc(p[5])+'">'+esc(p[0])+'</button>').join('')+'</div>';
+    const D=HP.mod==='recta'?0:+HP.mod;ey=cn+' · Pasadas '+HP.t+'" al '+HP.pct+' % vIFT'+(HP.pausa?' · pausa '+HP.pausa:'')+(HP.serie?' · '+HP.serie:'');tit='Planilla de pasadas';
+    if(rows.length){tbl='<div class="rt-wrap"><table class="hp-t"><thead><tr><th>Jugador</th><th>vIFT (km/h)</th><th>VAM est.</th><th>En línea recta</th>'+(D?'<th>Ida y vuelta en '+D+' m</th>':'')+'</tr></thead><tbody>'+
+      rows.map(r=>{const vs=r.v/3.6*HP.pct/100;const E=vs*HP.t;let c='';if(D){const s=hpShuttle(vs,HP.t,D);c='<td class="hp-big">'+(s.n?s.n+' × '+D+' m + ':'')+fmtN(Math.round(s.extra))+' m<small>'+(s.n?s.n+(s.n===1?' tramo':' tramos')+' y '+fmtN(Math.round(s.extra))+' m más':'sin llegar a girar')+'</small></td>';}
+        return '<tr><td>'+esc(r.j.nombre||'')+'</td><td>'+fmtN(r.v)+'</td><td class="hp-mut">'+fmtN(Math.round(r.v/1.2*10)/10)+'</td>'+(D?'<td>'+fmtN(Math.round(E))+' m</td>':'<td class="hp-big">'+fmtN(Math.round(E))+' m</td>')+c+'</tr>';}).join('')+'</tbody></table></div>';}
+    nota='Igual que la hoja de Buchheit: en ida y vuelta descuenta 0,7" por cada cambio de dirección. Usa el último 30-15 de cada uno.';
+  }else{
+    const pct=HP.lugar==='cancha'?HP.cpct:HP.opct,secs=HP.lugar==='cancha'?HP.cs:HP.os;
+    h+='<div class="field"><label for="hp_cp">% VAM</label><select id="hp_cp">'+hpOpts([60,65,70,75,80,85,90,95,100,105,110],pct,x=>x+' %')+'</select></div>'+
+      '<div class="field"><label for="hp_cs">Duración</label><select id="hp_cs">'+hpOpts(HP_SECS.includes(secs)?HP_SECS:HP_SECS.concat([secs]).sort((a,b)=>a-b),secs,hpDur)+'</select></div>';
+    chips='<div class="rt-chips"><span class="tiny">Atajos:</span>'+HP_CON.map((p,i)=>'<button type="button" class="rt-ch'+(pct===p[1]&&secs===p[2]?' on':'')+'" data-hpc="'+i+'"'+(p[3]?' title="'+esc(p[3])+'"':'')+'>'+esc(p[0])+'</button>').join('')+'</div>';
+    if(HP.lugar==='cancha'){
+      h+='<div class="field"><label for="hp_tr">Largo de cada cancha (m)</label><input id="hp_tr" type="number" min="5" step="any" inputmode="decimal" value="'+esc(HP.tramo)+'"></div>';
+      chips='<label class="check hp-gi"><input type="checkbox" id="hp_gi"'+(HP.giros?' checked':'')+'> Descontar los giros (0,7" por cada cambio de dirección)</label>'+chips;
+      const D=+HP.tramo||28;ey=cn+' · Continuo '+hpDur(HP.cs)+' al '+HP.cpct+' % VAM · canchas de '+fmtN(D)+' m'+(HP.serie?' · '+HP.serie:'');tit='Trabajo continuo';
+      if(rows.length)tbl='<div class="rt-wrap"><table class="hp-t"><thead><tr><th>Jugador</th><th>vIFT</th><th>VAM est. (km/h)</th><th>Metros</th><th>Tiene que hacer</th><th>Cada cancha en</th><th class="hp-np"></th></tr></thead><tbody>'+
+        rows.map((r,i)=>{const m=hpMsg(r);return '<tr><td>'+esc(r.j.nombre||'')+'</td><td class="hp-mut">'+fmtN(r.v)+'</td><td>'+fmtN(Math.round(r.v/1.2*10)/10)+'</td><td>'+fmtN(m.n*D)+' m</td><td class="hp-big">'+m.n+' canchas<small>como mínimo</small></td><td>'+hpSeg(m.cada)+'</td><td class="hp-np"><button type="button" class="btn sm" data-hpmsg="'+i+'" title="Copiar el mensaje para mandarle">💬 Copiar mensaje</button></td></tr>';}).join('')+'</tbody></table></div>';
+      nota='VAM estimada = vIFT ÷ 1,2. '+(HP.giros?'Descuenta 0,7" por cada giro; si lo destildás, la cuenta es como en línea recta (sale alguna cancha más).':'Calculado como si corriera en línea recta (sin descontar los giros).')+' “💬 Copiar mensaje” copia el texto para mandárselo por WhatsApp.';
+    }else{
+      h+='<div class="field"><label for="hp_lp">Vuelta del circuito (m)</label><input id="hp_lp" type="number" min="0" step="any" inputmode="decimal" value="'+esc(HP.lap)+'" placeholder="0 = sin circuito"></div>';
+      const L=+HP.lap||0;ey=cn+' · Continuo '+hpDur(HP.os)+' al '+HP.opct+' % VAM · outdoor'+(L?' · vuelta de '+fmtN(L)+' m':'')+(HP.serie?' · '+HP.serie:'');tit='Trabajo continuo';
+      if(rows.length)tbl='<div class="rt-wrap"><table class="hp-t"><thead><tr><th>Jugador</th><th>VAM est.</th><th>Corre a</th><th>Distancia</th>'+(L?'<th>Vueltas de '+fmtN(L)+' m</th>':'')+'<th>Ritmo</th>'+(L?'<th>Cada vuelta en</th>':'')+'</tr></thead><tbody>'+
+        rows.map(r=>{const vam=r.v/1.2,vs=vam/3.6*HP.opct/100,d=vs*HP.os;return '<tr><td>'+esc(r.j.nombre||'')+'</td><td>'+fmtN(Math.round(vam*10)/10)+'</td><td>'+fmtN(Math.round(vam*HP.opct/10)/10)+' km/h</td><td class="hp-big">'+(d>=1000?fmtN(Math.round(d/10)/100)+' km':fmtN(Math.round(d))+' m')+'<small>en '+hpDur(HP.os)+'</small></td>'+(L?'<td>'+fmtN(Math.round(d/L*10)/10)+' vueltas</td>':'')+'<td>'+hpPace(1000/vs)+' /km</td>'+(L?'<td>'+hpPace(L/vs)+'</td>':'')+'</tr>';}).join('')+'</tbody></table></div>';
+      nota='VAM estimada = vIFT ÷ 1,2. El circuito lo cargás vos (pista de 400 m, la vuelta a la plaza…); con 0 te da solo distancia y ritmo por km.';
+    }
+  }
+  h+='<div class="field rt-pr"><button type="button" class="btn" data-hpprint>🖨 Imprimir / PDF</button></div></div>'+chips;
+  if(!rows.length)tbl='<p class="tiny">Nadie de '+esc(cn||'esta categoría')+' tiene el <b>30-15 IFT</b> cargado. Se carga en la pestaña Testeos (grupo Resistencia), con la velocidad de la última etapa en km/h.</p>';
+  else if(miss.length)tbl+='<p class="tiny rt-miss">Sin 30-15: '+esc(miss.join(', '))+'</p>';
+  RT.hpSub=ey;
+  return h+'<div id="hp_out"><div class="rt-hd"><div><div class="rt-ey">'+esc(ey)+'</div><div class="rt-h">'+tit+'</div></div><div class="rt-brand"><img src="icon-tp-192.png" alt=""><span><b>Training<span>Pro</span></b><small>'+(HP.modo==='pas'?'Pasadas por vIFT':'Continuo por VAM')+'</small></span></div></div>'+tbl+'</div><p class="tiny">'+nota+'</p>';
+}
+function hpPrint(){const o=document.getElementById('hp_out');if(!o)return;const w=window.open('','_blank');if(!w){toast('Permití ventanas emergentes para imprimir');return;}
+  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><base href="'+location.href+'"><title>'+esc(RT.hpSub||'30-15')+'</title><style>'+css+'\nbody{background:#fff!important;padding:18px;overflow:visible!important}.rt-wrap{overflow:visible!important}.hp-np{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:landscape;margin:10mm}</style></head><body>'+o.outerHTML+'</body></html>');
+  w.document.close();const go=()=>{w.focus();w.print();};const im=w.document.querySelector('img');if(im&&!im.complete){im.onload=go;im.onerror=go;}else setTimeout(go,250);}
 /* ================= caja de herramientas: %RM · RIR · RPE, 1RM, ajustes, checklist ================= */
 const rirToRpe=t=>{const R=numsOf(t).filter(x=>x>=0&&x<=10);if(!R.length)return '';const a=10-Math.max(...R),b=10-Math.min(...R);return a===b?String(a):a+'-'+b;};
 const e1rm=(kg,r,q)=>kg>0&&r>0?kg*(1+(r+(q>0?q:0))/30):null;
 function openCaja(tab){
   tab=tab||'eq';const st={r:8,i:2,m:'',kg:80,rr:8,q:2};
-  const tabs=[['eq','Equivalencias %RM · RIR · RPE'],['tb','Tabla de %RM'],['rm','Calculadora 1RM'],['aj','Ajustar y progresar'],['ck','Checklist técnica']];
+  const tabs=[['eq','Equivalencias %RM · RIR · RPE'],['tb','Tabla de %RM'],['hp','Pasadas y continuos (30-15)'],['rm','Calculadora 1RM'],['aj','Ajustar y progresar'],['ck','Checklist técnica']];
   const eqHtml=()=>{const p=pctN(st.r+st.i);const m=+st.m;
     let t='<table class="cj-t"><thead><tr><th>Reps</th>'+[0,1,2,3,4].map(x=>'<th>RIR '+x+'<small>RPE '+(10-x)+(x===4?' o –':'')+'</small></th>').join('')+'</tr></thead><tbody>';
     [1,2,3,4,5,6,7,8,10,12,15].forEach(rr=>{t+='<tr><td><b>'+rr+'</b></td>'+[0,1,2,3,4].map(x=>'<td class="'+(rr===st.r&&x===st.i?'sel':(x>=1&&x<=3?'hl':''))+'" data-cjr="'+rr+'" data-cji="'+x+'">'+Math.round(pctN(rr+x))+' %'+(m>0?'<small>'+fmtN(Math.round(m*pctN(rr+x)/100/2.5)*2.5)+' kg</small>':'')+'</td>').join('')+'</tr>';});
@@ -3439,20 +3509,30 @@ function openCaja(tab){
     ['Zona media',['Pelvis y columna quietas','Respiración continua','Cadera alineada en las planchas']],
     ['Antes de subir la carga',['Todas las reps con la misma técnica','Dolor que no pase de 3 sobre 10','RPE dentro de lo planificado']]]
     .map(g=>'<div><b>'+g[0]+'</b><ul>'+g[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>').join('')+'</div><p class="tiny">Si falla uno, corregilo antes de subir la carga. Cada ejercicio además tiene su ficha (la ⓘ).</p>';
-  const body=()=>'<div class="cj-tabs">'+tabs.map(t=>'<button type="button" class="'+(t[0]===tab?'on':'')+'" data-cjt="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="cj_b">'+({eq:eqHtml,tb:rtBody,rm:rmHtml,aj:ajHtml,ck:ckHtml}[tab])()+'</div>';
+  const body=()=>'<div class="cj-tabs">'+tabs.map(t=>'<button type="button" class="'+(t[0]===tab?'on':'')+'" data-cjt="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="cj_b">'+({eq:eqHtml,tb:rtBody,hp:hpBody,rm:rmHtml,aj:ajHtml,ck:ckHtml}[tab])()+'</div>';
   openModal(modalHead('Caja de herramientas','Cargas y esfuerzo')+'<div class="modal-b">'+body()+'</div><div class="modal-f"><div class="grow"></div><button class="btn pri" data-close>Cerrar</button></div>',mw=>{
     mw.classList.add('full');const mb=mw.querySelector('.modal-b');
     const redraw=()=>{const f=document.activeElement&&document.activeElement.id;mb.innerHTML=body();if(f){const el=mb.querySelector('#'+f);if(el&&el.tagName==='INPUT'){el.focus();const v=el.value;el.value='';el.value=v;}}};
-    const rtGo=()=>{if(tab==='tb'&&!RT.loaded)rtLoad(()=>{if(tab==='tb'&&document.body.contains(mb))redraw();});};rtGo();
-    mb.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;if(!/^rt_/.test(id))return;
+    const rtGo=()=>{if((tab==='tb'||tab==='hp')&&!RT.loaded)rtLoad(()=>{if((tab==='tb'||tab==='hp')&&document.body.contains(mb))redraw();});};rtGo();
+    mb.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
+      if(/^hp_/.test(id)){HP.serie='';if(id==='hp_c')RT.cat=v;else if(id==='hp_p')HP.pct=+v;else if(id==='hp_t')HP.t=+v;else if(id==='hp_pa')HP.pausa=v;else if(id==='hp_mo')HP.mod=v;
+        else if(id==='hp_cp'){if(HP.lugar==='cancha')HP.cpct=+v;else HP.opct=+v;}else if(id==='hp_cs'){if(HP.lugar==='cancha')HP.cs=+v;else HP.os=+v;}
+        else if(id==='hp_tr'){HP.tramo=+v>0?+v:28;ls.set('pf-hp-tramo',HP.tramo);}else if(id==='hp_lp'){HP.lap=+v>0?+v:0;ls.set('pf-hp-lap',HP.lap);}else if(id==='hp_gi')HP.giros=e.target.checked;return redraw();}
+      if(!/^rt_/.test(id))return;
       if(id==='rt_c')RT.cat=v;else if(id==='rt_e')RT.ex=v;else if(id==='rt_j')RT.jid=v;else if(id==='rt_r'){RT.rd=+v;ls.set('pf-rt-rd',RT.rd);}redraw();});
     mb.addEventListener('click',e=>{const t=e.target.closest('[data-cjt]');if(t){tab=t.dataset.cjt;redraw();return rtGo();}
       const m=e.target.closest('[data-rtm]');if(m){RT.modo=m.dataset.rtm;ls.set('pf-rt-modo',RT.modo);return redraw();}
       const x=e.target.closest('[data-rtx]');if(x){const o=RT.off[RT.jid]=RT.off[RT.jid]||{};o[x.dataset.rtx]=!o[x.dataset.rtx];return redraw();}
       if(e.target.closest('[data-rtprint]'))return rtPrint();
+      if(e.target.closest('[data-hpprint]'))return hpPrint();
+      {const b=e.target.closest('[data-hpm]');if(b){HP.modo=b.dataset.hpm;ls.set('pf-hp-modo',HP.modo);return redraw();}}
+      {const b=e.target.closest('[data-hpl]');if(b){HP.lugar=b.dataset.hpl;ls.set('pf-hp-lugar',HP.lugar);return redraw();}}
+      {const b=e.target.closest('[data-hpp]');if(b){const p=HP_PAS[+b.dataset.hpp];HP.pct=p[1];HP.t=p[2];HP.pausa=p[3];HP.mod=p[4];HP.serie=p[5];return redraw();}}
+      {const b=e.target.closest('[data-hpc]');if(b){const p=HP_CON[+b.dataset.hpc];if(HP.lugar==='cancha'){HP.cpct=p[1];HP.cs=p[2];}else{HP.opct=p[1];HP.os=p[2];}HP.serie=p[3];return redraw();}}
+      {const b=e.target.closest('[data-hpmsg]');if(b){const r=hpRows().rows[+b.dataset.hpmsg];if(r)copyTxt(hpMsg(r).txt,'Mensaje copiado: pegalo en WhatsApp');return;}}
       const c=e.target.closest('[data-cjr]');if(c){st.r=+c.dataset.cjr;st.i=+c.dataset.cji;return redraw();}});
     mb.addEventListener('input',e=>{const id=e.target.id,v=e.target.value;
-      if(/^rt_/.test(id))return;if(id==='cj_r')st.r=+v;else if(id==='cj_i')st.i=+v;else if(id==='cj_m')st.m=v;else if(id==='cj_kg')st.kg=v;else if(id==='cj_rr')st.rr=+v||1;else if(id==='cj_q')st.q=+v;else return;redraw();});
+      if(/^(rt|hp)_/.test(id))return;if(id==='cj_r')st.r=+v;else if(id==='cj_i')st.i=+v;else if(id==='cj_m')st.m=v;else if(id==='cj_kg')st.kg=v;else if(id==='cj_rr')st.rr=+v||1;else if(id==='cj_q')st.q=+v;else return;redraw();});
   });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-caja]')){openCaja();if(window.innerWidth<=860&&typeof setSide==='function')setSide(false);}});
@@ -4520,7 +4600,7 @@ function vTests(){
     h+='<tr><td class="c-name">'+esc(j.nombre)+'</td>'+bwTd+'<td class="tiny c-date">'+esc(fmtD(last.t.fecha,{day:'numeric',month:'short'}))+'</td>';
     if(kg){
       h+='<td class="r mono lift" data-l="Levantó">'+lift(last)+xrm(last)+'</td><td class="r mono" data-l="1RM"><b class="rm-big">'+rmTxt(last)+'</b></td>';
-    } else h+='<td class="r mono" data-l="Marca"><b>'+esc(fmtN(last.v))+'</b> '+esc(ex.u)+(last.it?'<span class="ints-t">'+(last.t.calc==='mejor'?'mejor de ':'prom. de ')+last.it.map(fmtN).join(' · ')+'</span>':'')+'</td>';
+    } else h+='<td class="r mono" data-l="Marca"><b>'+esc(fmtN(last.v))+'</b> '+esc(ex.u)+(ex.k==='ift-30-15'&&+last.v>0?'<span class="ints-t">VAM ≈ '+fmtN(Math.round(last.v/1.2*10)/10)+' km/h</span>':'')+(last.it?'<span class="ints-t">'+(last.t.calc==='mejor'?'mejor de ':'prom. de ')+last.it.map(fmtN).join(' · ')+'</span>':'')+'</td>';
     if(relCol){
       const rv=kg?last.ratio:(ev&&ev.rel!=null?ev.rel:(bw?last.v/bw:null));
       h+='<td class="r mono" data-l="Fuerza relativa">'+(rv!=null?'<b class="ratio">'+rv.toFixed(2)+'×</b>':'–')+'</td>';
