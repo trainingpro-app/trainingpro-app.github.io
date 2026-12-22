@@ -780,15 +780,16 @@ function anInforme(T){
   if(!P)return '<div class="rep"><h4>Tu mini informe</h4><div class="rep-s">Primera medición: '+fl(L.f)+'</div><p class="rep-p">Esta es tu primera medición. Cuando tengas la próxima, acá vas a ver qué subió y qué bajó.</p></div>';
   const it=[];const li=(c,t)=>it.push('<li><i class="'+c+'">'+(c==='ok'?'✓':c==='bad'?'!':'=')+'</i><span>'+t+'</span></li>');
   const D=k=>L[k]!=null&&P[k]!=null?L[k]-P[k]:null;
-  const dm=D('musc'),da=D('adip'),ds=D('sum6'),dp=D('peso');
-  if(dm!=null){if(Math.abs(dm)<0.2)li('nu','<b>Tu masa muscular se mantuvo</b> ('+sg(dm)+' kg)');else if(dm>0)li('ok','<b>Subió tu masa muscular:</b> +'+n1(dm)+' kg');else li('bad','<b>Bajó tu masa muscular:</b> −'+n1(-dm)+' kg');}
-  if(da!=null){if(Math.abs(da)<0.2)li('nu','<b>Tu masa adiposa se mantuvo</b> ('+sg(da)+' kg)');else if(da<0)li('ok','<b>Bajó tu masa adiposa:</b> −'+n1(-da)+' kg');else li('bad','<b>Subió tu masa adiposa:</b> +'+n1(da)+' kg');}
+  const CX=L.cx===1;const dm=CX?L.dm:D('musc'),da=CX?L.dg:D('adip'),ds=D('sum6'),dp=D('peso');
+  if(dm!=null){if(Math.abs(dm)<0.2)li('nu','<b>Tu músculo se mantuvo</b> ('+sg(dm)+' kg)');else if(dm>0)li('ok','<b>Subió tu músculo:</b> +'+n1(dm)+' kg');else li('bad','<b>Bajó tu músculo:</b> −'+n1(-dm)+' kg');}
+  if(da!=null){if(Math.abs(da)<0.2)li('nu','<b>Tu grasa se mantuvo</b> ('+sg(da)+' kg)');else if(da<0)li('ok','<b>Bajó tu grasa:</b> −'+n1(-da)+' kg');else li('bad','<b>Subió tu grasa:</b> +'+n1(da)+' kg');}
   if(ds!=null){if(Math.abs(ds)<1)li('nu','<b>Tus pliegues casi no cambiaron</b>');else if(ds<0)li('ok','<b>Bajaron tus pliegues:</b> −'+n1(-ds)+' mm (menos grasa bajo la piel)');else li('bad','<b>Subieron tus pliegues:</b> +'+n1(ds)+' mm');}
   if(dp!=null){const mU=dm!=null&&dm>=0.2,aD=da!=null&&da<=-0.2;
     if(Math.abs(dp)<0.5)li('nu','<b>Tu peso casi no cambió</b> ('+sg(dp)+' kg)'+(mU&&aD?': cambiaste grasa por músculo.':'.'));
     else li('nu','<b>Tu peso '+(dp>0?'subió':'bajó')+'</b> '+n1(Math.abs(dp))+' kg'+(dp<0&&aD&&!(dm!=null&&dm<=-0.2)?': lo que bajó es grasa, no músculo.':dp>0&&mU&&!(da!=null&&da>=0.2)?': lo que subió es músculo.':'.'));}
   let h='<div class="rep"><h4>Tu mini informe</h4><div class="rep-s">Última medición '+fl(L.f)+', comparada con la del '+fl(P.f)+'</div><ul>'+it.join('')+'</ul>';
-  if(T.length>=3){const F=T[0];if(F.musc!=null&&L.musc!=null&&F.adip!=null&&L.adip!=null)h+='<div class="rep-v">Desde la primera ('+esc(fmtD(F.f,{month:'long',year:'numeric'}))+'): <b>'+sg(L.musc-F.musc)+' kg de músculo</b> y <b>'+sg(L.adip-F.adip)+' kg de grasa</b>.</div>';}
+  if(T.length>=3&&CX&&L.tm!=null&&L.tg!=null)h+='<div class="rep-v">Desde la primera ('+esc(fmtD(T[0].f,{month:'long',year:'numeric'}))+'): <b>'+sg(L.tm)+' kg de músculo</b> y <b>'+sg(L.tg)+' kg de grasa</b>.</div>';
+  else if(T.length>=3&&!CX){const F=T[0];if(F.musc!=null&&L.musc!=null&&F.adip!=null&&L.adip!=null)h+='<div class="rep-v">Desde la primera ('+esc(fmtD(F.f,{month:'long',year:'numeric'}))+'): <b>'+sg(L.musc-F.musc)+' kg de músculo</b> y <b>'+sg(L.adip-F.adip)+' kg de grasa</b>.</div>';}
   return h+'</div>';
 }
 function anView(){
