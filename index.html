@@ -547,6 +547,7 @@ th button.linkish{background:none;border:0;padding:0;font:inherit;color:inherit;
 .rt-t .rt-st{text-align:left;position:sticky;left:0;z-index:1;background:var(--surface);color:var(--ink);font-weight:600;padding-left:10px;min-width:130px;border-right:1px solid var(--line)}
 .rt-t th.rt-st,.rt-t th.rt-rm{background:#0D110E;color:#fff}.rt-t .rt-rm{font-weight:800;background:var(--bg);color:var(--ink);border-right:2px solid #0D110E}
 .rt-miss{margin:8px 0 0}.rt-pr .btn{white-space:nowrap}@media(max-width:560px){.rt-pr{margin-left:0}.rt-f .field{flex:1 1 100%}.rt-t .rt-st{min-width:110px}}
+.pg-sech{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pg-sech .pg-sec{margin-right:auto}.pg-del.arm{background:var(--danger,#c62828);color:#fff;border-color:transparent}
 .modal-wrap.full{justify-content:stretch;background:transparent}
 .modal-wrap.full .modal{width:100%;max-width:none}
 body.side-open .modal-wrap.full{left:264px}
@@ -1069,7 +1070,7 @@ body{margin:0}
 .sh-link{display:flex;gap:8px}.sh-link .inp{flex:1;min-width:0}
 .ro-band{background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 10px;display:flex;gap:8px;align-items:center}
 .ro-band b{font-weight:800;white-space:nowrap}
-body.ro :is(.st-import,#catForm,.bk,#editCat,#plForm,#bulkForm,.tes-seg,[data-share],.ro-hide,.draft-note,[data-asignew],[data-asigend],[data-rutdup],.rut-acts [data-asig],[data-act=allP],[data-act=newMatch],[data-act=newTest],[data-act=newInj],[data-act=editIdeal],[data-act=testList],[data-act=newRut],[data-act=newRutHere],[data-act=newAsig],[data-act=atlLink]){display:none!important}
+body.ro :is(.st-import,#catForm,.bk,#editCat,#plForm,#bulkForm,.tes-seg,[data-share],.ro-hide,.draft-note,[data-asignew],[data-asigend],[data-rutdup],[data-rutprog],[data-tplnew],[data-tpldup],[data-tpldel],.rut-acts [data-asig],[data-act=allP],[data-act=newMatch],[data-act=newTest],[data-act=newInj],[data-act=editIdeal],[data-act=testList],[data-act=newRut],[data-act=newRutHere],[data-act=newAsig],[data-act=atlLink]){display:none!important}
 body.ro .modal-f button:not([data-close]):not(#ldBack):not(#goAtt):not(#r_print):not(#goStats):not(#toLoads):not([data-rok]){display:none!important}
 body.ro .modal-b button:not([data-stype]):not(.ld-btn):not([data-rok]):not([data-close]){display:none!important}
 body.ro .modal-b :is(input,textarea,select){background:transparent;cursor:default}
@@ -1355,7 +1356,7 @@ body.ro .modal-b input::placeholder,body.ro .modal-b textarea::placeholder{color
       <div class="bk"><button class="btn-side" type="button" id="expBtn">Descargar respaldo</button><button class="btn-side" type="button" id="impBtn">Importar</button></div>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
       <button class="btn-side theme-btn" type="button" id="themeBtn"></button>
-      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 18 dic 2026 · pasadas y continuos 30-15</div>
+      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 22 dic 2026 · mis programas</div>
       <div class="status" id="status"><i></i><span>Conectando…</span></div>
     </div>
   </aside>
@@ -2847,7 +2848,7 @@ function vLib(){
     const fin=S.asigAll.filter(a=>a.rutina===r.id&&asigState(a)==='fin');const st=rutEstado(r);
     return '<div class="lib-row"><button class="lib-main" data-rut="'+esc(r.id)+'"><span class="chip '+r.tipo+'">'+(r.tipo==='gym'?'Gym':'Cancha')+'</span><span class="lib-tx"><b>'+esc(r.nombre)+'</b><span class="lib-meta"><span class="tiny">'+(r.semanas||4)+' sem · '+ds.length+(ds.length===1?' día':' días')+'</span>'+pendTag(r)+(r.editada?'<span class="mod-t">'+modTxt(r)+'</span>':'')+'</span></span></button>'+
       '<span class="lib-cats">'+(act.length?act.map(a=>'<button class="asig-chip'+(asigState(a)==='prox'?' prox':'')+'" data-asig="'+esc(a.id)+'" title="'+esc(vigText(a))+'">'+esc(catName(a.cat))+'</button>').join(''):(st==='venc'?'<span class="tiny">Usada por '+[...new Set(fin.map(a=>catName(a.cat)))].map(esc).join(', ')+'</span>':''))+'</span>'+
-      '<span class="lib-acts">'+(st!=='arch'?'<button class="btn sm" data-asignew="'+esc(r.id)+'">Asignar</button>':'')+'<button class="btn sm ghost" data-rutprint="'+esc(r.id)+'" title="Imprimir">Imprimir</button><button class="btn sm ghost" data-rutdup="'+esc(r.id)+'">Duplicar</button>'+
+      '<span class="lib-acts">'+(st!=='arch'?'<button class="btn sm" data-asignew="'+esc(r.id)+'">Asignar</button>':'')+'<button class="btn sm ghost" data-rutprint="'+esc(r.id)+'" title="Imprimir">Imprimir</button><button class="btn sm ghost" data-rutdup="'+esc(r.id)+'">Duplicar</button><button class="btn sm ghost" data-rutprog="'+esc(r.id)+'" title="Guarda una copia como molde en Programas → Mis programas">Guardar como mi programa</button>'+
       (st==='arch'?'<button class="btn sm ghost" data-rutarch="'+esc(r.id)+'" data-v="0">Sacar del archivo</button>':(st!=='vig'?'<button class="btn sm ghost" data-rutarch="'+esc(r.id)+'" data-v="1">Archivar</button>':''))+'</span></div>';};
   const showArch=!!S.libArch||!!q;
   ['pend','vig','libre','venc'].forEach(k=>{const arr=groups[k].sort((a,b)=>(b.editada||0)-(a.editada||0)||(a.nombre||'').localeCompare(b.nombre||'','es'));if(!arr.length)return;
@@ -2868,7 +2869,7 @@ function vLibInd(list){
   const card=r=>{const us=uses(r).filter(a=>asigState(a)!=='fin');
     return '<div class="lib-row ind-row"><button class="lib-main" data-rut="'+esc(r.id)+'"><span class="chip '+r.tipo+'">'+(r.tipo==='gym'?'Gym':'Cancha')+'</span><span class="lib-tx"><b>'+esc(r.dif?'Diferenciado · '+(us[0]?jugNameAny(us[0]):String(r.nombre).replace(/^Diferenciado · /,'')):r.nombre)+'</b><span class="lib-meta">'+pendTag(r)+(r.editada?'<span class="mod-t">'+modTxt(r)+'</span>':'')+'</span></span></button>'+
       '<span class="lib-cats">'+(us.length?us.map(a=>'<span class="asig-chip" title="'+esc(a.hasta?'Hasta el '+fmtD(a.hasta,{day:'numeric',month:'short'}):'Hasta el alta')+'">'+esc(jugNameAny(a))+' · '+esc(catName(String(a.cat).replace(/^dif:/,'')))+(a.ind?'':' · lesión')+'</span>').join(''):'<span class="tiny">Sin asignar</span>')+'</span>'+
-      '<span class="lib-acts"><button class="btn sm ghost" data-rutdup="'+esc(r.id)+'">Duplicar</button>'+(r.archivada?'<button class="btn sm ghost" data-rutarch="'+esc(r.id)+'" data-v="0">Sacar del archivo</button>':(us.length?'':'<button class="btn sm ghost" data-rutarch="'+esc(r.id)+'" data-v="1">Archivar</button>'))+'</span></div>';};
+      '<span class="lib-acts"><button class="btn sm ghost" data-rutdup="'+esc(r.id)+'">Duplicar</button><button class="btn sm ghost" data-rutprog="'+esc(r.id)+'" title="Guarda una copia como molde en Programas → Mis programas">Guardar como mi programa</button>'+(r.archivada?'<button class="btn sm ghost" data-rutarch="'+esc(r.id)+'" data-v="0">Sacar del archivo</button>':(us.length?'':'<button class="btn sm ghost" data-rutarch="'+esc(r.id)+'" data-v="1">Archivar</button>'))+'</span></div>';};
   let h='<div class="rut-col"><div class="rut-col-h"><h2 class="rut-col-t">Individuales y diferenciadas</h2><button class="btn sm pri" data-act="newRutInd">+ Nueva individual</button></div>'+
     '<p class="tiny" style="margin:0 0 8px">Se asignan desde la ficha del jugador (Plantel) o con “+ Rutina individual” en la pestaña Rutinas de la categoría.</p>';
   if(!list.length)return h+'<div class="empty" style="padding:18px"><b>No hay rutinas individuales</b>Creá una con “+ Nueva individual”.</div></div>';
@@ -2910,7 +2911,7 @@ function openRut(id,preset,after){
   /* dosis de formativas si la rutina es para una formativa (o solo la usan formativas) */
   const ucats=r0?[...new Set(S.asigAll.filter(a=>a.rutina===r0.id&&asigState(a)!=='fin').map(a=>a.cat))]:[];
   const RFORM=after&&after.cat?catIsForm(after.cat):(ucats.length>0&&ucats.every(catIsForm));
-  const b=(isTpl?'<div class="rut-note"><span><b>Estás editando una plantilla</b> (queda en Programas → Mis plantillas, no en la biblioteca). En el nombre del ejercicio podés poner un ejercicio o una guía entre corchetes, ej. <b>[EMPUJE HORIZONTAL]</b>: cuando la uses, ese renglón queda vacío con la guía en naranja. Una observación que empiece con <b>ej.:</b> queda como ejemplo en gris.</span></div>':'')+'<div id="rsumW"></div>'+(dr?draftNote(dr.t):'')+(users.length>1?'<div class="rut-note">La usan <b>'+users.map(esc).join(', ')+'</b>. Lo que cambies acá se aplica a todas. Si una categoría necesita algo distinto, usá <b>Duplicar</b> en la biblioteca.</div>':'')+
+  const b=(isTpl?'<div class="rut-note"><span><b>Estás editando uno de tus programas</b> (queda en Programas → Mis programas, no en la biblioteca de rutinas). Al usarlo se crea una rutina nueva y el programa no cambia. En el nombre del ejercicio podés poner un ejercicio o una guía entre corchetes, ej. <b>[EMPUJE HORIZONTAL]</b>: cuando la uses, ese renglón queda vacío con la guía en naranja. Una observación que empiece con <b>ej.:</b> queda como ejemplo en gris.</span></div>':'')+'<div id="rsumW"></div>'+(dr?draftNote(dr.t):'')+(users.length>1?'<div class="rut-note">La usan <b>'+users.map(esc).join(', ')+'</b>. Lo que cambies acá se aplica a todas. Si una categoría necesita algo distinto, usá <b>Duplicar</b> en la biblioteca.</div>':'')+
     '<div class="opt-row">'+
       '<label class="opt" title="Queda en “Pendientes” en la biblioteca hasta que la destildes"><input type="checkbox" id="r_borr"'+(r.borrador?' checked':'')+'><span>La estoy armando</span></label>'+
       '<label class="opt" title="Para un jugador: en la biblioteca va a la columna de individuales"><input type="checkbox" id="r_ind"'+((r0?isIndRut(r0):r.indiv)?' checked':'')+'><span>Individual</span></label>'+
@@ -2921,8 +2922,8 @@ function openRut(id,preset,after){
     '<div class="stype" id="r_tipo">'+['gym','cancha'].map(t=>'<button type="button" class="'+t+(t===tipo?' on':'')+'" data-rt="'+t+'"><span class="dot"></span>'+(t==='gym'?'Gym':'Cancha')+'</button>').join('')+'</div>'+
     '<div><h3>Días de entrenamiento</h3><div class="day-tabs" id="dayTabs"></div></div>'+
     '<div class="day-panel" id="dayPanel"></div>';
-  const foot='<div class="modal-f">'+(isNew?'':'<button class="btn danger" id="r_del">Borrar rutina</button>')+'<button class="btn" id="r_print">Imprimir planilla</button><div class="grow"></div><button class="btn" data-close>Cancelar</button>'+(isNew?'<button class="btn" id="r_save_as" title="Guarda y te lleva a elegir categoría, días y fechas">Guardar y asignar</button>':'')+'<button class="btn pri" id="r_save">'+(isNew?'Guardar':'Guardar rutina')+'</button></div>';
-  openModal(modalHead((isTpl?'Programas · mis plantillas':'Biblioteca de rutinas')+(r0&&r0.editada?' · '+modTxt(r0):''),isNew?(isTpl?'Nueva plantilla':'Nueva rutina'):r.nombre)+'<div class="modal-b">'+b+'</div>'+foot,mw=>{
+  const foot='<div class="modal-f">'+(isNew?'':'<button class="btn danger" id="r_del">'+(isTpl?'Borrar programa':'Borrar rutina')+'</button>')+'<button class="btn" id="r_print">Imprimir planilla</button><div class="grow"></div><button class="btn" data-close>Cancelar</button>'+(isNew&&!isTpl?'<button class="btn" id="r_save_as" title="Guarda y te lleva a elegir categoría, días y fechas">Guardar y asignar</button>':'')+'<button class="btn pri" id="r_save">'+(isTpl?'Guardar programa':isNew?'Guardar':'Guardar rutina')+'</button></div>';
+  openModal(modalHead((isTpl?'Programas · mis programas':'Biblioteca de rutinas')+(r0&&r0.editada?' · '+modTxt(r0):''),isNew?(isTpl?'Nuevo programa':'Nueva rutina'):r.nombre)+'<div class="modal-b">'+b+'</div>'+foot,mw=>{
     mw.classList.add('full');
     /* (el menú lateral se esconde con las tres rayitas de arriba del menú) */
     const q=id=>mw.querySelector('#'+id);
@@ -3095,7 +3096,7 @@ function openRut(id,preset,after){
     mw.querySelectorAll('[data-rt]').forEach(btn=>btn.onclick=()=>{tipo=btn.dataset.rt;mw.querySelectorAll('[data-rt]').forEach(x=>x.classList.toggle('on',x===btn));const c=panel.querySelector('.cancha-only');if(c)c.hidden=tipo!=='cancha';});
     if(q('r_del'))armDelete(q('r_del'),async()=>{
       for(const a of S.asigAll.filter(a=>a.rutina===r0.id))await Store.remove('asignaciones',a.id);
-      clearTimeout(dt);Draft.del(dkey);await Store.remove('rutinas',r0.id);closeModal();toast('Rutina borrada de la biblioteca y de sus categorías');});
+      clearTimeout(dt);Draft.del(dkey);await Store.remove('rutinas',r0.id);closeModal();toast(isTpl?'Programa borrado':'Rutina borrada de la biblioteca y de sus categorías');});
     const doSave=async assign=>{
       saveCur();
       /* renglones que quedaron sin ejercicio (p. ej. de una plantilla) no se guardan */
@@ -3105,7 +3106,7 @@ function openRut(id,preset,after){
       const keep=r0?Object.assign({},r0):(isTpl?{plantilla:true}:{});delete keep.id;
       const data=Object.assign(keep,{nombre,tipo,semanas:q('r_w').value==='d'?1:(+q('r_w').value||4),unDia:q('r_w').value==='d',sesiones:days,borrador:q('r_borr').checked,rpe:q('r_rpe').checked,esf:q('r_esf').checked,indiv:q('r_ind').checked,editada:Date.now(),prevRut:PV||(PVno?'none':'')});
       try{await Store.put('rutinas',newId,data);clearTimeout(dt);Draft.del(dkey);if(!isTpl)days.forEach(d=>saveToLibrary(d.bloques||[]));
-        if(isTpl){closeModal();toast('Plantilla guardada en Programas → Mis plantillas');}
+        if(isTpl){closeModal();toast('Guardado en Programas → Mis programas');if(S.view==='prog')render();}
         else if(isNew&&assign&&!data.indiv){toast('Rutina guardada. Ahora elegí a qué categorías va.');setTimeout(()=>openAsig(null,{rutina:newId,cat:after&&after.cat,_rut:Object.assign({id:newId},data)}),60);}
         else if(days.some(d=>(d.bloques||[]).some(b=>(b.ejercicios||[]).some(e=>!e.n&&e.g)))){closeModal();toast('Rutina guardada. Los renglones que faltan completar quedan con su guía para cuando la sigas.');}
         else if(isNew){closeModal();toast(data.indiv?'Rutina individual guardada en la biblioteca. Asignala desde la ficha del jugador cuando quieras.':'Rutina guardada en la biblioteca (sin asignar). Cuando quieras, tocá “Asignar”.');}
@@ -3119,6 +3120,10 @@ function openRut(id,preset,after){
     if(isTpl)mw.querySelectorAll('.opt-row').forEach(x=>x.hidden=true);
   });
 }
+/* copia limpia de los días (sin día de la semana ni horario, que son de cada asignación) */
+const daysCopy=r=>JSON.parse(JSON.stringify(rutDays(r))).map(d=>{delete d.d;delete d.hora;return d;});
+function rutToProg(id){const r=rutById(id);if(!r)return;openRut(null,{nombre:String(r.nombre||'').replace(/ \(copia\)$/,''),tipo:r.tipo,semanas:r.semanas,unDia:!!r.unDia,sesiones:daysCopy(r),plantilla:true});}
+function dupProg(id){const r=rutById(id);if(!r)return;openRut(null,{nombre:r.nombre+' (copia)',tipo:r.tipo,semanas:r.semanas,unDia:!!r.unDia,sesiones:daysCopy(r),plantilla:true});}
 function dupRut(id){
   const r=rutById(id);if(!r)return;
   openRut(null,{nombre:r.nombre+' (copia)',tipo:r.tipo,semanas:r.semanas,sesiones:JSON.parse(JSON.stringify(rutDays(r)))});
@@ -5367,11 +5372,11 @@ function trabSync(){if(RO||!S.atl)return;S.asigAll.concat(S.asigCal||[]).filter(
 /* ================= eventos de la vista ================= */
 const view=$('#view');
 view.addEventListener('click',e=>{
-  const t=e.target.closest('[data-ficha],[data-rutarch],[data-libarch],[data-tesmode],[data-atl],[data-atlrut],[data-rutind],[data-act],[data-calview],[data-godia],[data-day],[data-att],[data-adate],[data-match],[data-tg],[data-ex],[data-test],[data-inj],[data-editj],[data-stats],[data-stmode],[data-stsort],[data-rutprint],[data-rut],[data-rutdup],[data-asig],[data-asignew],[data-asigend]');if(!t)return;
+  const t=e.target.closest('[data-rutprog],[data-ficha],[data-rutarch],[data-libarch],[data-tesmode],[data-atl],[data-atlrut],[data-rutind],[data-act],[data-calview],[data-godia],[data-day],[data-att],[data-adate],[data-match],[data-tg],[data-ex],[data-test],[data-inj],[data-editj],[data-stats],[data-stmode],[data-stsort],[data-rutprint],[data-rut],[data-rutdup],[data-asig],[data-asignew],[data-asigend]');if(!t)return;
   const d=t.dataset;
   if(d.ficha)return openFicha(d.ficha);
   if(RO){
-    if(d.att||d.asig||d.asignew||d.asigend||d.rutdup||d.tesmode||d.atl||['allP','newMatch','newTest','newInj','editIdeal','testList','newRut','newRutInd','newRutHere','newAsig','newInd','atlLink'].includes(d.act))return roMsg();
+    if(d.att||d.asig||d.asignew||d.asigend||d.rutdup||d.rutprog||d.tesmode||d.atl||['allP','newMatch','newTest','newInj','editIdeal','testList','newRut','newRutInd','newRutHere','newAsig','newInd','atlLink'].includes(d.act))return roMsg();
     if(d.day){S.daySi=d.si!=null?+d.si:0;S.dayEdit=null;return openDay(d.day,d.tipo||undefined,false);}
   }
   if(d.rutarch)return archRut(d.rutarch,d.v==='1');
@@ -5393,6 +5398,7 @@ view.addEventListener('click',e=>{
   if(d.rut)return S.view==='lib'?openRut(d.rut):openRutView(d.rut);
   if(d.rutind)return openRutView(d.rutind);
   if(d.rutdup)return dupRut(d.rutdup);
+  if(d.rutprog)return rutToProg(d.rutprog);
   if(d.stats)return openStats(d.stats);
   if(d.stmode){S.stMode=d.stmode;return render();}
   if(d.stsort){S.stSort=d.stsort;return render();}
@@ -6643,16 +6649,16 @@ const nCards=p=>p.cards.length;
 const PTAG=id=>id==='p7'?['Básquet','Deportistas']:['Básquet'];
 let PGT=ls.get('pf-pgtag','');
 function vProg(){
-  let h='<div class="pg-tags">'+['','Básquet','Deportistas','General / salud'].map(t=>'<button type="button" class="alu-f'+(PGT===t?' on':'')+'" data-pgtag="'+t+'">'+(t||'Todos')+'</button>').join('')+'</div><p class="pg-intro">Plantillas armadas con los libros de Cesarino y Esper. Abrís un programa, elegís la tarjeta y se crea una <b>rutina nueva</b> con los bloques y la dosis de cada semana ya puestos: vos solo escribís los ejercicios.</p>';
+  let h='<div class="pg-tags">'+['','Básquet','Deportistas','General / salud'].map(t=>'<button type="button" class="alu-f'+(PGT===t?' on':'')+'" data-pgtag="'+t+'">'+(t||'Todos')+'</button>').join('')+'</div><p class="pg-intro"><b>Programa</b> = el molde que guardás. <b>Rutina</b> = lo que le das a un grupo. Al tocar <b>Usar →</b> se crea una rutina nueva y el programa queda igual. Abajo están los de los libros de Cesarino y Esper: los podés usar tal cual o copiarlos a Mis programas para cambiarlos.</p>';
   const T=(S.tplAll||[]).slice().sort((a,b)=>(b.editada||0)-(a.editada||0));
-  h+='<h2 class="pg-sec">Mis plantillas</h2>'+(T.length?'<div class="pg-tpl">'+T.map(r=>'<div class="pg-tr"><b>'+esc(r.nombre)+'</b><span class="tiny">'+(r.semanas||4)+' sem · '+rutDays(r).length+(rutDays(r).length===1?' día':' días')+'</span><span class="grow"></span>'+
-    (RO?'':'<button class="btn sm ghost" data-tpledit="'+esc(r.id)+'">Editar</button><button class="btn sm pri" data-tpluse="'+esc(r.id)+'">Usar →</button>')+'</div>').join('')+'</div>':
-    '<p class="tiny" style="margin:0 0 6px">Todavía no tenés. En cualquier tarjeta tocá <b>✎ Editar como plantilla</b>: se copia acá y la cambiás a tu gusto (ejercicios, dosis, bloques, nombres).</p>');
+  h+='<div class="pg-sech"><h2 class="pg-sec">Mis programas</h2>'+(RO?'':'<button class="btn sm pri" data-tplnew>+ Nuevo programa</button>')+'</div>'+(T.length?'<div class="pg-tpl">'+T.map(r=>'<div class="pg-tr"><b>'+esc(r.nombre)+'</b><span class="tiny">'+(r.unDia?'1 día suelto':(r.semanas||4)+' sem · '+rutDays(r).length+(rutDays(r).length===1?' día':' días'))+(r.editada?' · '+esc(modTxt(r)):'')+'</span><span class="grow"></span>'+
+    (RO?'':'<button class="btn sm ghost" data-tpledit="'+esc(r.id)+'">Editar</button><button class="btn sm ghost" data-tpldup="'+esc(r.id)+'">Duplicar</button><button class="btn sm ghost pg-del" data-tpldel="'+esc(r.id)+'">Borrar</button><button class="btn sm pri" data-tpluse="'+esc(r.id)+'">Usar →</button>')+'</div>').join('')+'</div>':
+    '<p class="tiny" style="margin:0 0 6px">Todavía no tenés. Tocá <b>+ Nuevo programa</b> para armar uno desde cero, en cualquier tarjeta de los libros tocá <b>✎ Copiar a Mis programas</b>, o en la biblioteca de rutinas tocá <b>Guardar como mi programa</b>.</p>');
   let shown=0;
   GRP.forEach(g=>{const ids=g[1].filter(id=>!PGT||PTAG(id).includes(PGT));if(!ids.length)return;shown+=ids.length;h+='<h2 class="pg-sec">'+g[0]+'</h2><div class="pg-grid">'+ids.map(id=>{const p=pById(id);
     return '<div class="pg-card"><div class="pg-meta"><span class="pg-src">'+esc(p.sm)+'</span>'+PTAG(id).map(t=>'<span class="pg-tg">'+t+'</span>').join('')+'<span class="tiny">'+nCards(p)+(nCards(p)===1?' tarjeta':' tarjetas')+'</span></div><h3>'+esc(SHORT[id])+'</h3><p>'+DESC[id]+'</p>'+
       '<div class="pg-acts"><button class="btn sm pri" data-pgopen="'+id+'">Ver programa</button></div></div>';}).join('')+'</div>';});
-  if(!shown)h+='<div class="empty"><b>Todavía no hay programas '+esc(PGT)+'</b>Por ahora están las plantillas de básquet. Las que armes para tus alumnos las podés guardar en Mis plantillas.</div>';
+  if(!shown)h+='<div class="empty"><b>Todavía no hay programas '+esc(PGT)+'</b>Por ahora están las plantillas de básquet. Las que armes para tus alumnos las podés guardar en Mis programas.</div>';
   return h;
 }
 function rowsH(rows,cols){
@@ -6665,7 +6671,7 @@ function rowsH(rows,cols){
 }
 const usable=c=>c.split||(c.cols||[]).every(x=>/^(Sem|Dosis|Desc)/.test(x));
 function cardH(c,pi,ci){
-  let h='<div class="pg-tc" id="pgc-'+(c.k||ci)+'"><div class="pg-tch"><h4>'+c.name+'</h4><span>'+(c.when||'')+(c.dur?' · '+c.dur:'')+'</span><div class="grow"></div>'+(usable(c)&&!RO?'<button class="btn sm ghost" data-pgtpl="'+pi+':'+ci+'" title="Hace una copia en Mis plantillas para que la cambies a tu gusto">✎ Editar como plantilla</button><button class="btn sm pri" data-pguse="'+pi+':'+ci+'">Usar esta tarjeta →</button>':'')+'</div>';
+  let h='<div class="pg-tc" id="pgc-'+(c.k||ci)+'"><div class="pg-tch"><h4>'+c.name+'</h4><span>'+(c.when||'')+(c.dur?' · '+c.dur:'')+'</span><div class="grow"></div>'+(usable(c)&&!RO?'<button class="btn sm ghost" data-pgtpl="'+pi+':'+ci+'" title="Hace una copia en Mis programas para que la cambies a tu gusto">✎ Copiar a Mis programas</button><button class="btn sm pri" data-pguse="'+pi+':'+ci+'">Usar esta tarjeta →</button>':'')+'</div>';
   h+=c.split?'<div class="pg-split">'+c.split.map(s=>'<div><h5>'+s[0]+'</h5>'+rowsH(s[1],['Dosis'])+'</div>').join('')+'</div>':rowsH(rowsOf(c),c.cols);
   (c.vars||[]).forEach(v=>h+='<div class="pg-note"><b>Variante · '+v[0]+':</b> '+v[1]+'</div>');
   (c.notes||[]).forEach((t,i)=>h+='<div class="pg-note'+(c.mine&&c.mine.includes(i)?' mine':'')+'">'+t+'</div>');
@@ -6679,7 +6685,7 @@ function openProg(id){
   let b='<div class="rut-note"><ul class="pg-uso">'+p.uso.map(u=>'<li>'+u+'</li>').join('')+'</ul></div>';
   if(p.vnames)b+='<div class="pg-mo"><span class="pg-vr">'+p.vnames.map((v,i)=>'<button type="button" data-pgvar="'+i+'" class="'+(PV===i?'on':'')+'">'+v+'</button>').join('')+'</span></div>';
   if(p.mo&&!RO)b+='<div class="pg-mo">'+[0,1,2].map(i=>'<button class="btn'+(i===0?' pri':'')+'" data-pgmes="'+pi+':'+i+'">Armar mes '+(i+1)+' · '+MES[i]+'</button>').join('')+'<span class="tiny">Crea una rutina de 4 semanas con los días A, B, C y D (si va 3 días, borrás el D). Después le cambiás todos los nombres.</span></div>'+
-    '<div class="pg-mo">'+[0,1,2].map(i=>'<button class="btn sm ghost" data-pgmtpl="'+pi+':'+i+'">✎ Mes '+(i+1)+' como plantilla</button>').join('')+'<span class="tiny">Hace una copia en Mis plantillas para cambiarla a tu gusto.</span></div>';
+    '<div class="pg-mo">'+[0,1,2].map(i=>'<button class="btn sm ghost" data-pgmtpl="'+pi+':'+i+'">✎ Mes '+(i+1)+' a Mis programas</button>').join('')+'<span class="tiny">Hace una copia en Mis programas para cambiarla a tu gusto.</span></div>';
   if(p.mo&&p.map)b+='<div class="pg-h">¿Qué sumar según lo que habilite el kine?</div><div class="pg-map">'+p.map.map(m=>'<div class="pg-mr"><div><b>'+m[0]+'</b>'+(m[1]?'<small>'+m[1]+'</small>':'')+'</div><div class="tiny" style="font-size:13px;color:var(--ink-2)">'+m[3]+'</div></div>').join('')+'</div>';
   if(p.map&&!p.mo){b+='<div class="pg-h">¿Qué tarjeta toca hoy?</div><div class="pg-map">'+p.map.map(m=>'<div class="pg-mr"><div><b>'+m[0]+'</b>'+(m[1]?'<small>'+m[1]+'</small>':'')+'</div><div>'+m[2].map(x=>pill(x[0],x[1])).join(' o ')+(m[3]?' <span class="tiny">· '+m[3]+'</span>':'')+'</div></div>').join('')+'</div>';
     b+='<div class="pg-h">Semanas de ejemplo</div><div class="pg-map">'+p.weeks.map(w=>'<div class="pg-mr"><div><b>'+w[0]+'</b></div><div class="pg-wk">'+w[1].map(d=>'<span>'+d[0]+pill(d[1])+'</span>').join('')+'</div></div>').join('')+'</div>';}
@@ -6739,7 +6745,7 @@ function usarMes(pi,mi,tpl){
   const p=PR[pi],ses=[],G=[];
   p.cards.forEach(c=>{const rows=[];rowsOf(c).forEach(r=>{if(r[0]==='#'){rows.push(r);return;}const v=r[4][mi];if(v==='—')return;rows.push([r[0],r[1],r[2],r[3],Array.isArray(v)?v:[v,v,v,v]]);});
     const L=[];ses.push({nombre:c.name.replace(/ \(opcional\)/,''),bloques:toBlocks(rows,4,c.name,L,tpl).filter(b=>b.ejercicios.length)});G.push(L);});
-  abrir((tpl?'Plantilla · ':'')+'Mes '+(mi+1)+' · '+MES[mi].replace(/^./,x=>x.toUpperCase()),4,ses,G,tpl);
+  abrir('Mes '+(mi+1)+' · '+MES[mi].replace(/^./,x=>x.toUpperCase()),4,ses,G,tpl);
 }
 function abrir(nombre,nw,ses,G,tpl){
   closeModal();
@@ -6765,7 +6771,7 @@ function usar(pi,ci,tpl){
   if(c.split)c.split.forEach(s=>mk(s[0].replace(/^Jugó /,'').replace(/ \(.*/,''),s[1],c.name));
   else{const nd=/^Día (U21|formativas)/.test(c.name)?3:1;for(let i=0;i<nd;i++)mk(nd>1?'Día '+(i+1):c.name,c.rows,c.k==='pri'?'Priming':c.name);}
   if(c.k==='pri'||c.k==='md0')ses.forEach(s=>{if(s.bloques[0])s.bloques[0].obj='act';});
-  abrir((tpl?'Plantilla · ':'')+c.name,nw,ses,G,tpl);
+  abrir(c.name,nw,ses,G,tpl);
 }
 /* guía naranja en el nombre del ejercicio vacío (y ejemplos en la observación) */
 new MutationObserver(()=>{
@@ -6778,10 +6784,14 @@ new MutationObserver(()=>{
 /* menú y vista */
 const _rn=renderNav;renderNav=function(){_rn();const g=document.querySelector('#catNav .grp');if(!g)return;const b=document.createElement('button');b.className='cat-btn lib-btn'+(S.view==='prog'?' on':'');b.setAttribute('data-progs','');b.innerHTML='<span class="nm">Programas</span><span class="lib-n">'+PR.length+'</span>';g.insertBefore(b,g.querySelector('[data-ejs]'));};
 document.getElementById('catNav').addEventListener('click',e=>{if(e.target.closest('[data-progs]')){S.view='prog';ls.set('pf-view','prog');renderNav();render();if(window.innerWidth<=860)setSide(false);}});
-const _r=render;render=function(){if(S.view!=='prog')return _r();renderAgenda();$('#tabs').hidden=true;$('#kpis').hidden=true;$('#catName').textContent='Programas';$('#catGroup').textContent='Plantillas';$('#editCat').hidden=true;horPaint(null);$('#view').innerHTML=vProg();};
+const _r=render;render=function(){if(S.view!=='prog')return _r();renderAgenda();$('#tabs').hidden=true;$('#kpis').hidden=true;$('#catName').textContent='Programas';$('#catGroup').textContent='Mis programas y de libros';$('#editCat').hidden=true;horPaint(null);$('#view').innerHTML=vProg();};
 document.getElementById('view').addEventListener('click',e=>{const tg=e.target.closest('[data-pgtag]');if(tg){PGT=tg.dataset.pgtag;ls.set('pf-pgtag',PGT);render();return;}const o=e.target.closest('[data-pgopen]');if(o)openProg(o.dataset.pgopen);
   const u=e.target.closest('[data-tpluse]');if(u)usarTpl(u.dataset.tpluse);
-  const ed=e.target.closest('[data-tpledit]');if(ed)openRut(ed.dataset.tpledit);});
+  const ed=e.target.closest('[data-tpledit]');if(ed)openRut(ed.dataset.tpledit);
+  if(e.target.closest('[data-tplnew]'))openRut(null,{nombre:'',tipo:'gym',semanas:4,plantilla:true});
+  const du=e.target.closest('[data-tpldup]');if(du)dupProg(du.dataset.tpldup);
+  const dl=e.target.closest('[data-tpldel]');if(dl){if(!dl.classList.contains('arm')){dl.classList.add('arm');dl.textContent='¿Seguro? Tocá de nuevo';clearTimeout(dl._t);dl._t=setTimeout(()=>{dl.classList.remove('arm');dl.textContent='Borrar';},3500);return;}
+    const id=dl.dataset.tpldel;Store.remove('rutinas',id).then(()=>{S.tplAll=(S.tplAll||[]).filter(r=>r.id!==id);render();toast('Programa borrado');});}});
 renderNav();if(S.view==='prog')render();
 })();
 
