@@ -6128,7 +6128,7 @@ function ejPut(id,patch){
 }
 /* fotos: van aparte (colección ejImg) y se bajan recién cuando abrís la biblioteca, así la app arranca igual de rápido */
 const EJIMG={on:false,m:{}};
-function ejImgStart(){if(EJIMG.on)return;EJIMG.on=true;
+function ejImgStart(){if(EJIMG.on||Store.mode==='loading')return;EJIMG.on=true;
   Store.watch('ejImg',null,null,a=>{const m={};a.forEach(x=>{if(x.d)m[x.id]=x.d;});EJIMG.m=m;
     if(S.view==='ejs')render();if(EJP.box)EJP.draw();});}
 function ejThumb(e,cls){
