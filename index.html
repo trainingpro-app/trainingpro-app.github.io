@@ -569,6 +569,23 @@ th button.linkish{background:none;border:0;padding:0;font:inherit;color:inherit;
 .mt-h span{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.mt-h i{font-style:normal;color:#fff;font-size:10.5px;font-weight:700;border-radius:20px;padding:2px 7px}
 .mt-c p{margin:0;font-size:13.5px;line-height:1.4;color:var(--ink)}.mt-e{background:var(--surface-2);border-radius:8px;padding:6px 9px;font-size:13px;line-height:1.35}.mt-e small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);font-weight:700}
 .mt-c .mt-t{font-size:12.5px;color:var(--ink-2)}
+.rut-col{container-type:inline-size}
+@container (max-width:620px){.lib-row,.ind-row{grid-template-columns:minmax(0,1fr)!important}.lib-row .lib-acts,.ind-row .lib-acts{grid-column:1!important;grid-row:auto!important;justify-content:flex-start}.lib-row .lib-cats,.ind-row .lib-cats{grid-column:1!important;grid-row:auto!important;justify-content:flex-start;max-width:none}}
+.rut-split{cursor:col-resize;position:relative;align-self:stretch;touch-action:none;user-select:none}
+.rut-split::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:var(--line);border-radius:2px}
+.rut-split::after{content:"⋮";position:absolute;top:40px;left:50%;transform:translateX(-50%);width:16px;height:34px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-3);display:grid;place-items:center;font-size:14px}
+.rut-split:hover::before,.rut-split.drag::before{background:var(--accent);width:3px}
+@media (min-width:901px){.rut-cols.has-split{grid-template-columns:minmax(0,var(--rcl,62fr)) 18px minmax(0,var(--rcr,38fr));gap:0}.rut-cols.has-split>.rut-col:first-child{padding-right:12px}.rut-cols.has-split>.rut-col:last-child{border-left:0;padding-left:12px}}
+@media (max-width:900px){.rut-split{display:none}}
+.ej-vbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px}
+.ej-vs{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.ej-vs button{border:0;background:var(--surface);color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:600;padding:6px 10px;cursor:pointer}.ej-vs button.on{background:var(--ink);color:var(--surface)}
+.ej-grid.v-lg{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:14px}.ej-grid.v-lg .ej-card b{font-size:15px}
+.ej-grid.v-list{display:flex!important;flex-direction:column;gap:6px}
+.ej-grid.v-list .ej-card{flex-direction:row;align-items:center;gap:12px;padding:6px 10px}
+.ej-grid.v-list .ej-th{width:64px;aspect-ratio:4/3;font-size:16px}
+.ej-grid.v-list .ej-card b{flex:0 1 260px;min-width:0;font-size:13.5px;-webkit-line-clamp:2}
+.ej-grid.v-list .ej-tags{flex:1;min-width:0}.ej-grid.v-list .ej-uso{margin-left:auto;white-space:nowrap}
+@media(max-width:560px){.ej-vs button{padding:6px 8px;font-size:12px}.ej-grid.v-lg{grid-template-columns:1fr!important}.ej-grid.v-list .ej-tags{display:none}}
 .pg-sech{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pg-sech .pg-sec{margin-right:auto}.pg-del.arm{background:var(--danger,#c62828);color:#fff;border-color:transparent}
 .modal-wrap.full{justify-content:stretch;background:transparent}
 .modal-wrap.full .modal{width:100%;max-width:none}
@@ -1200,7 +1217,7 @@ body.ro .modal-b input::placeholder,body.ro .modal-b textarea::placeholder{color
 .lib-main{align-items:center}
 .lib-main .chip{flex:0 0 auto}
 .lib-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
-.lib-main .lib-tx b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:15px;line-height:1.25}
+.lib-main .lib-tx b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;word-break:normal;hyphens:auto;font-size:15px;line-height:1.25}
 .lib-meta{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--ink-3)}
 .lib-meta .mod-t{margin-left:0}
 .lib-cats{max-width:280px;justify-content:flex-end}
@@ -1378,7 +1395,7 @@ body.ro .modal-b input::placeholder,body.ro .modal-b textarea::placeholder{color
       <div class="bk"><button class="btn-side" type="button" id="expBtn">Descargar respaldo</button><button class="btn-side" type="button" id="impBtn">Importar</button></div>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
       <button class="btn-side theme-btn" type="button" id="themeBtn"></button>
-      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 24 dic 2026 · métodos de entrenamiento</div>
+      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 27 dic 2026 · columnas ajustables y vistas de ejercicios</div>
       <div class="status" id="status"><i></i><span>Conectando…</span></div>
     </div>
   </aside>
@@ -6224,7 +6241,9 @@ function vEjs(){
   h+=ejFiltersHtml(f,all,true);
   if(auto&&!RO)h+='<div class="ej-auto"><span><b>'+auto+'</b> con etiquetas que puso la app según el nombre (en gris). Si alguna no te convence, tocá el ejercicio y corregila.</span><button type="button" class="btn sm ghost" data-ejsin>'+(f.sin?'Ver todos':'Ver solo esos')+'</button></div>';
   if(!list.length)return h+'<p class="muted" style="margin-top:14px">No hay ejercicios con esos filtros.</p>';
-  h+='<div class="ej-grid">'+list.map(e=>'<button type="button" class="ej-card" data-ejopen="'+esc(e.id)+'">'+ejThumb(e)+
+  const EV=ls.get('pf-ejv','md');
+  h+='<div class="ej-vbar"><span class="tiny">'+list.length+(list.length===1?' ejercicio':' ejercicios')+'</span><div class="ej-vs" role="group" aria-label="Vista">'+[['list','☰','Lista'],['md','▦','Medianos'],['lg','⬛','Grandes']].map(v=>'<button type="button" class="'+(EV===v[0]?'on':'')+'" data-ejv="'+v[0]+'" title="'+v[2]+'"><span aria-hidden="true">'+v[1]+'</span> '+v[2]+'</button>').join('')+'</div></div>';
+  h+='<div class="ej-grid v-'+EV+'">'+list.map(e=>'<button type="button" class="ej-card" data-ejopen="'+esc(e.id)+'">'+ejThumb(e)+
     '<b>'+esc(e.nombre)+'</b><span class="ej-tags'+(e.auto?' auto':'')+'">'+grBadge(e.gr,e.auto)+(e.gr2?grBadge(e.gr2,e.auto):'')+[patName(e.pat),e.uni?'Unilateral':''].concat(e.impl||[]).filter(Boolean).map(t=>'<i>'+esc(t)+'</i>').join('')+'</span>'+
     (e.uso?'<small class="ej-uso">'+e.uso+(e.uso===1?' rutina':' rutinas')+'</small>':'')+'</button>').join('')+'</div>';
   return h;
@@ -7161,8 +7180,21 @@ document.getElementById('view').addEventListener('click',e=>{if(S.view!=='crono'
   const cc=e.target.closest('[data-crcat]');if(cc){S.view='cat';ls.set('pf-view','cat');S.tab='calendario';ls.set('pf-tab','calendario');selectCat(cc.dataset.crcat);}});
 renderNav();if(S.view==='crono'){crLoad();render();}
 
+document.getElementById('view').addEventListener('click',e=>{const b=e.target.closest('[data-ejv]');if(!b||S.view!=='ejs')return;ls.set('pf-ejv',b.dataset.ejv);const y=window.scrollY;render();window.scrollTo(0,y);});
+/* barrita para hacer más ancha la columna de equipo o la de individuales (queda recordado) */
+(function(){const set=(el,p)=>{el.style.setProperty('--rcl',p+'fr');el.style.setProperty('--rcr',(100-p)+'fr');};
+  const add=()=>{document.querySelectorAll('#view .rut-cols').forEach(rc=>{if(rc.querySelector(':scope>.rut-split'))return;const cs=rc.querySelectorAll(':scope>.rut-col');if(cs.length!==2)return;
+    const sp=document.createElement('div');sp.className='rut-split';sp.title='Arrastrá para cambiar el ancho de las columnas (doble clic: volver al original)';rc.insertBefore(sp,cs[1]);rc.classList.add('has-split');set(rc,ls.get('pf-rcw',62));
+    sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');const r=rc.getBoundingClientRect();
+      const mv=ev=>{let p=Math.round((ev.clientX-r.left)/r.width*100);p=Math.max(25,Math.min(80,p));set(rc,p);ls.set('pf-rcw',p);};
+      const up=()=>{sp.classList.remove('drag');sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up);sp.removeEventListener('pointercancel',up);};
+      sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up);sp.addEventListener('pointercancel',up);});
+    sp.addEventListener('dblclick',()=>{ls.set('pf-rcw',62);set(rc,62);});});};
+  new MutationObserver(add).observe(document.getElementById('view'),{childList:true,subtree:true});add();})();
+
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
 </body>
 </html>
