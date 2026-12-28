@@ -267,6 +267,9 @@ body.has-wa .wrap{padding-bottom:90px}
 .cod-help{display:flex;gap:10px;align-items:flex-start;background:var(--warn-soft);border-radius:12px;padding:11px 12px;margin-top:12px;font-size:13px}
 .cod-help i{font-style:normal;font-size:20px}
 .cod-go{width:100%;margin-top:14px;padding:13px;font-size:15px}
+.run-c{border-left:5px solid #c2410c;margin-top:10px}.run-t{font-size:12px;font-weight:800;color:#c2410c;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.run-l{margin:4px 0;font-size:14px;line-height:1.4}.run-goal{font-size:30px;font-weight:900;color:var(--accent,#00963E);line-height:1.05;margin:8px 0 4px}.run-goal small{display:block;font-size:13px;color:var(--ink-2,#4A544D);font-weight:600}
+.day-b.run{border-color:#c2410c}
 </style>
 </head>
 <body>
@@ -578,6 +581,25 @@ function rpeCard(a,i,dayName){
   return h+'</div>';
 }
 /* ---------- rutina actual ---------- */
+/* ---------- días de carrera: cada uno ve su objetivo según su 30-15 ---------- */
+const RUN_T={hl:'HIIT largo',hc:'HIIT corto',ts:'Tempo strides',rst:'Sprints repetidos (RST)',sit:'Sprints largos (SIT)'};
+const runDur=s=>{s=+s||0;if(s<60)return fmtN(s)+'"';const m=Math.floor(s/60),r=Math.round(s%60);return m+"'"+(r?String(r).padStart(2,'0')+'"':'');};
+const runHasPct=t=>t==='hl'||t==='hc'||t==='ts';const runByMin=t=>t==='hc'||t==='ts';
+function atRunHtml(R,k){const W=(R.sem||[])[Math.min(k,(R.sem||[1]).length-1)]||{};const v=+(pfNow().vift||0);const ps=R.p==='act'?'trotando':'caminando o parado';const D=+R.D||0;
+  let h='<div class="card run-c"><div class="run-t">🏃 '+esc(RUN_T[R.t]||'Carrera')+' · cuando quieras esta semana</div>';
+  if(runByMin(R.t)){const n=Math.max(1,Math.floor(W.c*60/(W.w+W.r)));h+='<div class="run-l"><b>'+(W.s>1?W.s+' series de ':'')+W.c+"'</b>: "+runDur(W.w)+' corriendo y '+runDur(W.r)+' '+ps+' (son '+n+' pasadas por serie)'+(W.s>1?'. Entre series, 3 a 5 minutos de pausa.':'.')+'</div>';}
+  else h+='<div class="run-l"><b>'+W.c+' × '+runDur(W.w)+'</b> '+(R.t==='rst'||R.t==='sit'?(R.f==='sext'?'casi a fondo':'a fondo'):'')+' con '+runDur(W.r)+' de pausa '+ps+(W.s>1?' · <b>'+W.s+' series</b>':'')+'</div>';
+  h+='<div class="run-l tiny">'+(D?(D===28?'Ida y vuelta en la cancha (28 m)':D===14?'Ida y vuelta en media cancha':'Ida y vuelta de '+D+' m'):'En línea recta')+'</div>';
+  if(runHasPct(R.t)){
+    if(v>0){const vs=v/3.6*W.pct/100,dist=vs*W.w;let goal,sub;
+      if(D){const n=Math.floor((R.gir!==false?vs*W.w/(D+0.7*vs):dist/D)*2)/2;goal=fmtN(n)+(n===1?' cancha':' canchas');sub='en cada pasada de '+runDur(W.w)+(n?' (una cada '+fmtN(Math.round(W.w/n*10)/10)+' seg)':'');}
+      else{goal=fmtN(Math.round(dist*2)/2)+' m';sub='en cada pasada de '+runDur(W.w);}
+      h+='<div class="run-goal">'+goal+'<small>'+sub+'</small></div>';
+      if(R.p==='act'&&W.pr)h+='<div class="run-l">En la pausa: trotá unos <b>'+fmtN(Math.round(v/3.6*W.pr/100*W.r))+' m</b> en '+runDur(W.r)+'.</div>';
+      h+='<div class="tiny">Intensidad: '+fmtN(W.pct)+' % de tu vIFT ('+fmtN(v)+' km/h). Calculado con tu test 30-15.</div>';}
+    else h+='<div class="run-l">Intensidad: <b>'+fmtN(W.pct)+' % de tu vIFT</b>. Todavía no tenés el test 30-15 cargado: preguntale a tu profe cuánto tenés que recorrer.</div>';}
+  if(R.nota)h+='<div class="run-l">'+esc(R.nota)+'</div>';
+  return h+'<div class="tiny" style="margin-top:6px">No tiene día fijo: hacelo cuando puedas, solo o el mismo día que vas al gimnasio.</div></div>';}
 function rutView(c){
   const list=asigFor(c.id);const cur=list.filter(a=>a.desde<=TODAY);const prox=list.filter(a=>a.desde>TODAY);
   if(!list.length)return '<div class="empty"><b>Todavía no hay rutina</b></div>';
@@ -603,7 +625,8 @@ function rutView(c){
   if(W>1)h+='<div class="wk"><span class="tiny">Ver semana:</span>'+Array.from({length:W},(_,i)=>'<button class="wk-b'+(i===st.week?' on':'')+(i===nowW&&pick.desde<=TODAY?' now':'')+'" data-week="'+i+'">'+(i+1)+'</button>').join('')+'</div>';
   h+='</div>';
   h+='<div class="days">'+ds.map((x,i)=>{if(!vis(i))return '';const hh=(pick.horario||[])[i]||{};const isHoy=hh.d===wd&&pick.desde<=TODAY;
-    return '<button class="day-b'+(i===st.day?' on':'')+'" data-day="'+i+'"><b>'+esc(x.nombre||('Día '+(i+1)))+(isHoy?'<span class="hoy">hoy</span>':'')+'</b><small>'+(hh.d!=null?WDL[hh.d]:'')+(hh.hora?' · '+esc(hh.hora):'')+'</small></button>';}).join('')+'</div>';
+    return '<button class="day-b'+(x.run?' run':'')+(i===st.day?' on':'')+'" data-day="'+i+'"><b>'+(x.run?'🏃 ':'')+esc(x.nombre||('Día '+(i+1)))+(isHoy?'<span class="hoy">hoy</span>':'')+'</b><small>'+(hh.d!=null?WDL[hh.d]:x.run?'cuando quieras':'')+(hh.hora?' · '+esc(hh.hora):'')+'</small></button>';}).join('')+'</div>';
+  if(d.run){h+=atRunHtml(d.run,st.week);if(r.rpe&&pick.desde<=TODAY)h+=rpeCard(pick,st.day,d.nombre||('Día '+(st.day+1)));return h;}
   const rd=resolveDay(d,st.week);
   if(rd.objetivo||rd.md)h+='<div class="sec"><span class="lbl">Objetivo</span><b>'+esc([rd.md,rd.objetivo].filter(Boolean).join(' · '))+'</b></div>';
   if(rd.calor)h+='<div class="sec card"><span class="lbl">Entrada en calor</span><div class="txt">'+esc(rd.calor)+'</div></div>';
