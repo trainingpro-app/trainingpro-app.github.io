@@ -874,6 +874,9 @@ body.drag-on{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .cb-th img{width:100%;height:100%;object-fit:cover}
 .rol-b{font-style:normal;font-size:10.5px;font-weight:800;color:#fff!important;background:var(--rc)!important;border-radius:4px;padding:1px 6px}
 .rol-b.auto{opacity:.55}
+.cx-b{font-style:normal;font-size:10.5px;font-weight:800;color:var(--cx)!important;letter-spacing:-.5px;white-space:nowrap}.cx-b span{opacity:.25}
+.ej-card.cx{box-shadow:inset 4px 0 0 var(--cx)}.ejp-it.cx{box-shadow:inset 4px 0 0 var(--cx)}.cx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cx);margin-right:5px;vertical-align:1px}
+
 .ej-tags.auto i{font-style:italic;opacity:.8}
 .ej-chip.rc.on{background:var(--rc);border-color:var(--rc);color:#fff}
 .ej-ini{background:color-mix(in srgb,var(--rc,#9aa39d) 18%,var(--surface))!important;color:var(--rc,#9aa39d)!important}
@@ -1406,7 +1409,7 @@ body.ro .modal-b input::placeholder,body.ro .modal-b textarea::placeholder{color
       <div class="bk"><button class="btn-side" type="button" id="expBtn">Descargar respaldo</button><button class="btn-side" type="button" id="impBtn">Importar</button></div>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
       <button class="btn-side theme-btn" type="button" id="themeBtn"></button>
-      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 28 dic 2026 · guardar sin cerrar la rutina</div>
+      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 28 dic 2026 · complejidad de ejercicios por color</div>
       <div class="status" id="status"><i></i><span>Conectando…</span></div>
     </div>
   </aside>
@@ -1974,6 +1977,7 @@ const modalHead=(eyebrow,title)=>'<div class="modal-h"><div class="t"><div class
 function libMap(){
   const m={};DEFAULT_LIB.forEach(n=>m[slug(n)]={nombre:n.toLocaleUpperCase('es'),link:''});
   S.lib.forEach(x=>{if(x.nombre)m[x.id]={nombre:String(x.nombre).toLocaleUpperCase('es'),link:x.link||'',obs:x.obs||'',oculto:!!x.oculto};});
+  S.lib.forEach(x=>{if(x.alias&&m[x.id]&&m[x.alias]&&!m[x.id].link)m[x.id].link=m[x.alias].link;});
   return m;
 }
 function toBloques(s,tipo){
@@ -2165,7 +2169,7 @@ function saveToLibrary(bloques){
   const seen={};
   bloques.forEach(b=>b.ejercicios.forEach(e=>{
     if(!e.n)return;const k=slug(e.n);if(seen[k])return;seen[k]=1;
-    const ex=S.lib.find(x=>x.id===k);
+    const ex=S.lib.find(x=>x.id===k);if(ex&&ex.alias)return;
     if(!ex)ejPut(k,{nombre:e.n,link:e.link||''});
     else if((e.link&&!ex.link)||ex.nombre!==e.n||ex.oculto)ejPut(k,{nombre:e.n,link:ex.link||e.link||'',oculto:false});
   }));
@@ -6115,6 +6119,8 @@ const GR_RULES=[
   ['bas',/sentadilla|peso muerto|banco plano|press de banca|press militar|hip thrust|dominada|remo con barra|press plano|press inclinado/]];
 const ROL_GR={b:'bas',s:'acc1',a:'acc2',k:'zm',p:'pre',m:'mov',e:'pot'};
 function grGuess(e){const n=' '+normTxt(e.nombre||'')+' ';const r=GR_RULES.find(([k,re])=>re.test(n));return r?r[0]:(ROL_GR[e.rol]||'acc1');}
+const CXC={1:'#2f9e44',2:'#e8a100',3:'#e03131'},CXN={1:'Complejidad baja',2:'Complejidad media',3:'Complejidad alta'};
+const cxBadge=c=>CXC[c]?'<i class="cx-b" style="--cx:'+CXC[c]+'" title="'+CXN[c]+'">'+'●'.repeat(c)+'<span>'+'●'.repeat(3-c)+'</span> '+CXN[c].replace('Complejidad ','')+'</i>':'';
 const grBadge=(k,auto)=>{const g=grOf(k);return g?'<i class="rol-b'+(auto?' auto':'')+'" style="--rc:'+g[4]+'">'+esc(g[1])+'</i>':'';};
 /* etiquetas efectivas: lo guardado manda; si falta, lo adivinado (y queda marcado como "auto") */
 function ejEff(e){
@@ -6320,6 +6326,7 @@ function ejAll(withHidden){
     if(!m[k])add(k,{nombre:String(e.n).toLocaleUpperCase('es'),link:e.link||''});else if(!m[k].link&&e.link)m[k].link=e.link;})));});
   S.lib.forEach(x=>{if(!x.nombre)return;const d=Object.assign({},x);d.nombre=String(x.nombre).toLocaleUpperCase('es');d.impl=Array.isArray(x.impl)?x.impl.slice():[];
     if(!d.link&&m[x.id]&&m[x.id].link)d.link=m[x.id].link;add(x.id,d);});
+  S.lib.forEach(x=>{if(x.alias&&uso[x.id]){uso[x.alias]=(uso[x.alias]||0)+uso[x.id];delete uso[x.id];}});
   Object.keys(uso).forEach(k=>{if(m[k])m[k].uso=uso[k];});
   const arr=Object.values(m).map(ejEff).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   EJC.t=Date.now();EJC.h=arr;EJC.a=arr.filter(e=>!e.oculto);
@@ -6336,7 +6343,7 @@ function ejPut(id,patch){
 /* fotos: van aparte (colección ejImg) y se bajan recién cuando abrís la biblioteca, así la app arranca igual de rápido */
 const EJIMG={on:false,m:{}};
 function ejImgStart(){if(EJIMG.on||Store.mode==='loading')return;EJIMG.on=true;
-  Store.watch('ejImg',null,null,a=>{const m={};a.forEach(x=>{if(x.d)m[x.id]=x.d;});EJIMG.m=m;
+  Store.watch('ejImg',null,null,a=>{const m={};a.forEach(x=>{if(x.d)m[x.id]=x.d;});S.lib.forEach(x=>{if(x.alias&&!m[x.id]&&m[x.alias])m[x.id]=m[x.alias];});EJIMG.m=m;
     if(S.view==='ejs')render();if(EJP.box)EJP.draw();});}
 function ejThumb(e,cls){
   const own=EJIMG.m[e.id];const v=e.link?vidInfo(e.link):null;const src=own||(v&&v.thumb)||'';
@@ -6354,7 +6361,7 @@ function ejShrink(file){return new Promise((res,rej)=>{
 /* filtros (los usa la biblioteca y el panel del editor) */
 function ejFilter(list,f){
   const q=normTxt(f.q||'');
-  return list.filter(e=>(!q||normTxt(e.nombre).includes(q))&&(!f.gr||e.gr===f.gr||e.gr2===f.gr)&&(!f.uni||e.uni)&&(!f.rol||e.rol===f.rol)&&(!f.pat||e.pat===f.pat)&&(!f.impl||(e.impl||[]).includes(f.impl))&&(!f.sin||e.auto));
+  return list.filter(e=>(!q||normTxt(e.nombre).includes(q))&&(!f.gr||e.gr===f.gr||e.gr2===f.gr)&&(!f.uni||e.uni)&&(!f.rol||e.rol===f.rol)&&(!f.pat||e.pat===f.pat)&&(!f.impl||(e.impl||[]).includes(f.impl))&&(!f.sin||e.auto)&&(!f.cx||String(e.cx||'')===f.cx));
 }
 const rolBadge=(r,auto)=>r?'<i class="rol-b'+(auto?' auto':'')+'" style="--rc:'+ROLC[r]+'">'+esc(ROL[r])+'</i>':'';
 function ejFiltersHtml(f,list,cards){
@@ -6364,20 +6371,21 @@ function ejFiltersHtml(f,list,cards){
   return '<div class="ej-filt"><input class="inp ej-q" data-ejq placeholder="Buscar ejercicio…" value="'+esc(f.q||'')+'" autocomplete="off">'+grs+
     '<div class="ej-sels"><select class="inp" data-ejp aria-label="Patrón"><option value="">Patrón: todos</option>'+PATS.map(p=>'<option value="'+p[0]+'"'+(f.pat===p[0]?' selected':'')+'>'+esc(p[1])+'</option>').join('')+'</select>'+
     '<select class="inp" data-eji aria-label="Implemento"><option value="">Implemento: todos</option>'+EJ_IMPL.map(t=>'<option'+(f.impl===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'+
+    '<select class="inp" data-ejcx aria-label="Complejidad"><option value="">Complejidad: todas</option>'+[1,2,3].map(c=>'<option value="'+c+'"'+(f.cx===String(c)?' selected':'')+'>'+'●'.repeat(c)+' '+CXN[c].replace('Complejidad ','')+'</option>').join('')+'</select>'+
     '<button type="button" class="ej-chip'+(f.uni?' on':'')+'" data-ejuni>Unilateral</button>'+
-    ((f.q||f.gr||f.uni||f.rol||f.pat||f.impl||f.sin)?'<button type="button" class="btn sm ghost" data-ejclr>Limpiar filtros</button>':'')+'</div></div>';
+    ((f.q||f.gr||f.uni||f.rol||f.pat||f.impl||f.sin||f.cx)?'<button type="button" class="btn sm ghost" data-ejclr>Limpiar filtros</button>':'')+'</div></div>';
 }
 /* un mismo manejador de filtros para la vista y el panel */
 function ejFiltEvents(root,f,redraw){
   root.addEventListener('input',e=>{if(e.target.matches('[data-ejq]')){f.q=e.target.value;redraw(true);}});
-  root.addEventListener('change',e=>{if(e.target.matches('[data-ejp]')){f.pat=e.target.value;redraw();}if(e.target.matches('[data-eji]')){f.impl=e.target.value;redraw();}});
+  root.addEventListener('change',e=>{if(e.target.matches('[data-ejp]')){f.pat=e.target.value;redraw();}if(e.target.matches('[data-eji]')){f.impl=e.target.value;redraw();}if(e.target.matches('[data-ejcx]')){f.cx=e.target.value;redraw();}});
   root.addEventListener('click',e=>{const z=e.target.closest('[data-ejr]');if(z){f.rol=z.dataset.ejr;redraw();return;}
     const g=e.target.closest('[data-ejg]');if(g){f.gr=g.dataset.ejg;f.rol='';redraw();return;}
     if(e.target.closest('[data-ejuni]')){f.uni=!f.uni;redraw();return;}
-    if(e.target.closest('[data-ejclr]')){f.q='';f.gr='';f.uni=false;f.rol='';f.pat='';f.impl='';f.sin=false;redraw();return;}
+    if(e.target.closest('[data-ejclr]')){f.q='';f.gr='';f.uni=false;f.rol='';f.pat='';f.impl='';f.sin=false;f.cx='';redraw();return;}
     if(e.target.closest('[data-ejsin]')){f.sin=!f.sin;redraw();}});
 }
-S.ejF={q:'',gr:'',uni:false,rol:'',pat:'',impl:'',sin:false};
+S.ejF={q:'',gr:'',uni:false,rol:'',pat:'',impl:'',sin:false,cx:''};
 function vEjs(){
   ejImgStart();
   const all=ejAll(),f=S.ejF,list=ejFilter(all,f);
@@ -6389,8 +6397,8 @@ function vEjs(){
   if(!list.length)return h+'<p class="muted" style="margin-top:14px">No hay ejercicios con esos filtros.</p>';
   const EV=ls.get('pf-ejv','md');
   h+='<div class="ej-vbar"><span class="tiny">'+list.length+(list.length===1?' ejercicio':' ejercicios')+'</span><div class="ej-vs" role="group" aria-label="Vista">'+[['list','☰','Lista'],['md','▦','Medianos'],['lg','⬛','Grandes']].map(v=>'<button type="button" class="'+(EV===v[0]?'on':'')+'" data-ejv="'+v[0]+'" title="'+v[2]+'"><span aria-hidden="true">'+v[1]+'</span> '+v[2]+'</button>').join('')+'</div></div>';
-  h+='<div class="ej-grid v-'+EV+'">'+list.map(e=>'<button type="button" class="ej-card" data-ejopen="'+esc(e.id)+'">'+ejThumb(e)+
-    '<b>'+esc(e.nombre)+'</b><span class="ej-tags'+(e.auto?' auto':'')+'">'+grBadge(e.gr,e.auto)+(e.gr2?grBadge(e.gr2,e.auto):'')+[patName(e.pat),e.uni?'Unilateral':''].concat(e.impl||[]).filter(Boolean).map(t=>'<i>'+esc(t)+'</i>').join('')+'</span>'+
+  h+='<div class="ej-grid v-'+EV+'">'+list.map(e=>'<button type="button" class="ej-card'+(CXC[e.cx]?' cx':'')+'"'+(CXC[e.cx]?' style="--cx:'+CXC[e.cx]+'"':'')+' data-ejopen="'+esc(e.id)+'">'+ejThumb(e)+
+    '<b>'+esc(e.nombre)+'</b><span class="ej-tags'+(e.auto?' auto':'')+'">'+cxBadge(e.cx)+grBadge(e.gr,e.auto)+(e.gr2?grBadge(e.gr2,e.auto):'')+[patName(e.pat),e.uni?'Unilateral':''].concat(e.impl||[]).filter(Boolean).map(t=>'<i>'+esc(t)+'</i>').join('')+'</span>'+
     (e.uso?'<small class="ej-uso">'+e.uso+(e.uso===1?' rutina':' rutinas')+'</small>':'')+'</button>').join('')+'</div>';
   return h;
 }
@@ -6410,7 +6418,7 @@ function openEj(id,onSaved){
   const e0=id?ejAll(true).find(x=>x.id===id):null;
   const e=e0?Object.assign({},e0):{id:'',nombre:'',link:'',impl:[],rol:'',pat:'',uni:false};
   const auto=!!(e0&&e0.auto);
-  const st={gr:e.gr||'',gr2:e.gr2||'',rol:e.rol||'',pat:e.pat||'',uni:!!e.uni,impl:(e.impl||[]).slice(),img:EJIMG.m[e.id]||'',imgCh:false,prep:prepOf(e).slice(),prepCh:false,fi:window.TPF?fiEdInit(e.nombre):null};
+  const st={cx:+e.cx||0,gr:e.gr||'',gr2:e.gr2||'',rol:e.rol||'',pat:e.pat||'',uni:!!e.uni,impl:(e.impl||[]).slice(),img:EJIMG.m[e.id]||'',imgCh:false,prep:prepOf(e).slice(),prepCh:false,fi:window.TPF?fiEdInit(e.nombre):null};
   const chip=(attr,v,on,txt,col)=>'<button type="button" class="ej-chip'+(col?' rc':'')+(on?' on':'')+'"'+(col?' style="--rc:'+col+'"':'')+' '+attr+'="'+esc(v)+'">'+esc(txt)+'</button>';
   const draw=()=>{
     const th=st.img?'<img alt="" src="'+esc(st.img)+'">':(e.link&&vidInfo(e.link)&&vidInfo(e.link).thumb?'<img alt="" src="'+esc(vidInfo(e.link).thumb)+'"><small>portada del video</small>':'<span>Sin foto</span>');
@@ -6424,6 +6432,7 @@ function openEj(id,onSaved){
       (auto?'<p class="tiny ej-sug">Estas etiquetas las puso la app según el nombre. Revisalas y tocá Guardar.</p>':'')+
       '<div class="field"><label>Grupo principal</label><div class="ej-chips">'+EJGR.map(g=>chip('data-fg',g[0],st.gr===g[0],g[2]+' '+g[1],g[4])).join('')+'</div></div>'+
       '<div class="field"><label>También sirve como <small class="tiny">(opcional)</small></label><div class="ej-chips">'+EJGR.filter(g=>g[0]!==st.gr).map(g=>chip('data-fg2',g[0],st.gr2===g[0],g[2]+' '+g[1],g[4])).join('')+'</div></div>'+
+      '<div class="field"><label>Complejidad <small class="tiny">(cuánta estabilidad y coordinación pide)</small></label><div class="ej-chips">'+[1,2,3].map(c=>chip('data-fcx',c,st.cx===c,'●'.repeat(c)+' '+CXN[c].replace('Complejidad ',''),CXC[c])).join('')+'</div></div>'+
       '<div class="field"><label>Patrón de movimiento</label><div class="ej-chips">'+PATS.map(p=>chip('data-fp',p[0],st.pat===p[0],p[1])).join('')+chip('data-fu','1',st.uni,'Unilateral / a una pierna')+'</div></div>'+
       (['m','p','k'].includes(st.rol)?'<div class="field"><label>Prepara para <small class="tiny">(en un bloque de movilidad/activación se sugiere cuando el día tiene estos patrones)</small></label><div class="ej-chips">'+PREP_OPTS.map(p=>chip('data-fprep',p[0],st.prep.includes(p[0]),p[1])).join('')+'</div></div>':'')+
       '<div class="field"><label>Implemento <small class="tiny">(podés marcar varios)</small></label><div class="ej-chips">'+EJ_IMPL.map(t=>chip('data-fi',t,st.impl.includes(t),t)).join('')+'</div></div>'+
@@ -6441,6 +6450,7 @@ function openEj(id,onSaved){
       const g2=t.closest('[data-fg2]');if(g2){st.gr2=st.gr2===g2.dataset.fg2?'':g2.dataset.fg2;return redraw();}
       const p=t.closest('[data-fp]');if(p){st.pat=st.pat===p.dataset.fp?'':p.dataset.fp;if(!st.prepCh)st.prep=(PREP[st.pat]||[]).slice();return redraw();}
       if(t.closest('[data-fu]')){st.uni=!st.uni;return redraw();}
+      const cx=t.closest('[data-fcx]');if(cx){const v=+cx.dataset.fcx;st.cx=st.cx===v?0:v;return redraw();}
       const pp=t.closest('[data-fprep]');if(pp){const v=pp.dataset.fprep;st.prep=st.prep.includes(v)?st.prep.filter(x=>x!==v):st.prep.concat(v);st.prepCh=true;return redraw();}
       const im=t.closest('[data-fi]');if(im){const v=im.dataset.fi;st.impl=st.impl.includes(v)?st.impl.filter(x=>x!==v):st.impl.concat(v);return redraw();}
       if(t.closest('#ej_fx')){st.img='';st.imgCh=true;return redraw();}
@@ -6458,7 +6468,7 @@ function openEj(id,onSaved){
       let nid=e.id||slug(n);
       /* si le cambiaste el nombre, queda como ejercicio nuevo y el viejo se oculta */
       if(e0&&slug(n)!==e.id){nid=slug(n);ejPut(e.id,{oculto:true});if(EJIMG.m[e.id]&&!st.imgCh){st.imgCh=true;}}
-      ejPut(nid,{nombre:n,link:e.link.trim(),obs:String(e.obs||'').trim()||null,gr:st.gr||null,gr2:st.gr2||null,rol:st.gr?grOf(st.gr)[3]:st.rol,pat:st.pat,uni:st.uni,impl:st.impl,prep:(st.prepCh&&['m','p','k'].includes(st.rol))?st.prep:(e.prep||null),oculto:false,foto:!!st.img,zona:null,tipo:null});
+      ejPut(nid,{nombre:n,link:e.link.trim(),obs:String(e.obs||'').trim()||null,gr:st.gr||null,gr2:st.gr2||null,rol:st.gr?grOf(st.gr)[3]:st.rol,pat:st.pat,uni:st.uni,cx:st.cx||null,impl:st.impl,prep:(st.prepCh&&['m','p','k'].includes(st.rol))?st.prep:(e.prep||null),oculto:false,foto:!!st.img,zona:null,tipo:null});
       if(st.imgCh){if(st.img){EJIMG.m[nid]=st.img;Store.put('ejImg',nid,{d:st.img});}else{delete EJIMG.m[nid];Store.remove('ejImg',nid);}}
       if(st.fi)fiEdSave(st.fi,n);
       closeModal();ejRedrawView();if(EJP.box)EJP.draw();toast('Ejercicio guardado');if(onSaved)onSaved(nid);
@@ -6467,7 +6477,7 @@ function openEj(id,onSaved){
 }
 
 /* ---------- panel de la biblioteca adentro del editor: tocás y se agrega al bloque ---------- */
-const EJP={box:null,f:{q:'',gr:'',uni:false,rol:'',pat:'',impl:'',sin:false},blk:null,
+const EJP={box:null,f:{q:'',gr:'',uni:false,rol:'',pat:'',impl:'',sin:false,cx:''},blk:null,
   blocks(){const mw=$('#mw');return mw?[...mw.querySelectorAll('#blocks .blk')]:[];},
   open(){const mw=$('#mw');if(!mw)return;ejImgStart();this.close();
     const bs=this.blocks();if(!this.blk||!bs.includes(this.blk))this.blk=bs[bs.length-1]||null;
@@ -6489,7 +6499,7 @@ const EJP={box:null,f:{q:'',gr:'',uni:false,rol:'',pat:'',impl:'',sin:false},blk
     const fo=keepFocus&&document.activeElement&&document.activeElement.matches('.ejp [data-ejq]');
     this.box.querySelector('.ejp-f').innerHTML=ejFiltersHtml(this.f,all);
     if(fo){const i=this.box.querySelector('[data-ejq]');i.focus();i.setSelectionRange(i.value.length,i.value.length);}
-    this.box.querySelector('.ejp-l').innerHTML=list.length?list.map(e=>'<button type="button" class="ejp-it" data-ejadd="'+esc(e.id)+'">'+ejThumb(e,'ej-th sm')+'<span class="ejp-tx"><b>'+esc(e.nombre)+'</b><small>'+[grOf(e.gr)?grOf(e.gr)[1]:'',patName(e.pat)].filter(Boolean).map(esc).join(' · ')+'</small></span><i class="ejp-plus">+</i></button>').join(''):'<p class="muted" style="padding:10px">No hay ejercicios con esos filtros.</p>';},
+    this.box.querySelector('.ejp-l').innerHTML=list.length?list.map(e=>'<button type="button" class="ejp-it'+(CXC[e.cx]?' cx':'')+'"'+(CXC[e.cx]?' style="--cx:'+CXC[e.cx]+'" title="'+CXN[e.cx]+'"':'')+' data-ejadd="'+esc(e.id)+'">'+ejThumb(e,'ej-th sm')+'<span class="ejp-tx"><b>'+(CXC[e.cx]?'<i class="cx-dot"></i>':'')+esc(e.nombre)+'</b><small>'+[grOf(e.gr)?grOf(e.gr)[1]:'',patName(e.pat)].filter(Boolean).map(esc).join(' · ')+'</small></span><i class="ejp-plus">+</i></button>').join(''):'<p class="muted" style="padding:10px">No hay ejercicios con esos filtros.</p>';},
   add(id){const e=ejAll(true).find(x=>x.id===id);if(!e)return;
     let bk=this.blk;if(!bk||!document.contains(bk)){const bs=this.blocks();bk=bs[bs.length-1];}
     if(!bk){const add=$('#mw [data-addblk]');if(add){add.click();bk=this.blocks().pop();}}
