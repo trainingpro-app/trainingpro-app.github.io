@@ -1406,7 +1406,7 @@ body.ro .modal-b input::placeholder,body.ro .modal-b textarea::placeholder{color
       <div class="bk"><button class="btn-side" type="button" id="expBtn">Descargar respaldo</button><button class="btn-side" type="button" id="impBtn">Importar</button></div>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
       <button class="btn-side theme-btn" type="button" id="themeBtn"></button>
-      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 28 dic 2026 · carreras con dibujo de la cancha</div>
+      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 28 dic 2026 · guardar sin cerrar la rutina</div>
       <div class="status" id="status"><i></i><span>Conectando…</span></div>
     </div>
   </aside>
@@ -3043,10 +3043,10 @@ function balWire(mw,getSt){
 }
 function openRut(id,preset,after){
   FI_RID=id||'';
-  const r0=id?rutById(id):null;
+  let r0=id?rutById(id):null;
   let r=r0||preset||{nombre:'',tipo:'gym',semanas:4};
-  const isNew=!r0;const isTpl=!!(r0?r0.plantilla:(preset&&preset.plantilla));
-  const dkey='rut-'+(id||(preset?'dup-'+slug(preset.nombre||''):'nueva'));
+  let isNew=!r0;const isTpl=!!(r0?r0.plantilla:(preset&&preset.plantilla));
+  let dkey='rut-'+(id||(preset?'dup-'+slug(preset.nombre||''):'nueva'));
   const dr=Draft.get(dkey);
   if(dr)r=Object.assign({},r,{nombre:dr.nombre,tipo:dr.tipo,semanas:dr.semanas,sesiones:dr.days});
   let tipo=r.tipo||'gym';
@@ -3068,7 +3068,7 @@ function openRut(id,preset,after){
     '<div class="stype" id="r_tipo">'+['gym','cancha'].map(t=>'<button type="button" class="'+t+(t===tipo?' on':'')+'" data-rt="'+t+'"><span class="dot"></span>'+(t==='gym'?'Gym':'Cancha')+'</button>').join('')+'</div>'+
     '<div><h3>Días de entrenamiento</h3><div class="day-tabs" id="dayTabs"></div></div>'+
     '<div class="day-panel" id="dayPanel"></div>';
-  const foot='<div class="modal-f">'+(isNew?'':'<button class="btn danger" id="r_del">'+(isTpl?'Borrar programa':'Borrar rutina')+'</button>')+'<button class="btn" id="r_print">Imprimir planilla</button><div class="grow"></div><button class="btn" data-close>Cancelar</button>'+(isNew&&!isTpl?'<button class="btn" id="r_save_as" title="Guarda y te lleva a elegir categoría, días y fechas">Guardar y asignar</button>':'')+'<button class="btn pri" id="r_save">'+(isTpl?'Guardar programa':isNew?'Guardar':'Guardar rutina')+'</button></div>';
+  const foot='<div class="modal-f">'+(isNew?'':'<button class="btn danger" id="r_del">'+(isTpl?'Borrar programa':'Borrar rutina')+'</button>')+'<button class="btn" id="r_print">Imprimir planilla</button><div class="grow"></div><button class="btn" data-close>Cancelar</button>'+(isNew&&!isTpl?'<button class="btn" id="r_save_as" title="Guarda y te lleva a elegir categoría, días y fechas">Guardar y asignar</button>':'')+'<button class="btn" id="r_save_close" title="Guarda los cambios y cierra la rutina">Guardar y cerrar</button><button class="btn pri" id="r_save" title="Guarda los cambios y seguís editando">💾 Guardar</button></div>';
   openModal(modalHead((isTpl?'Programas · mis programas':'Biblioteca de rutinas')+(r0&&r0.editada?' · '+modTxt(r0):''),isNew?(isTpl?'Nuevo programa':'Nueva rutina'):r.nombre)+'<div class="modal-b">'+b+'</div>'+foot,mw=>{
     mw.classList.add('full');
     /* (el menú lateral se esconde con las tres rayitas de arriba del menú) */
@@ -3254,7 +3254,7 @@ function openRut(id,preset,after){
     if(q('r_del'))armDelete(q('r_del'),async()=>{
       for(const a of S.asigAll.filter(a=>a.rutina===r0.id))await Store.remove('asignaciones',a.id);
       clearTimeout(dt);Draft.del(dkey);await Store.remove('rutinas',r0.id);closeModal();toast(isTpl?'Programa borrado':'Rutina borrada de la biblioteca y de sus categorías');});
-    const doSave=async assign=>{
+    const doSave=async(assign,stay)=>{
       saveCur();
       /* renglones que quedaron sin ejercicio (p. ej. de una plantilla) no se guardan */
       days.forEach(d=>{if(d.bloques)d.bloques=d.bloques.map(b=>Object.assign({},b,{ejercicios:(b.ejercicios||[]).filter(e=>e&&(String(e.n||'').trim()||e.g))})).filter(b=>b.ejercicios.length||b.nota);});
@@ -3263,14 +3263,18 @@ function openRut(id,preset,after){
       const keep=r0?Object.assign({},r0):(isTpl?{plantilla:true}:{});delete keep.id;
       const data=Object.assign(keep,{nombre,tipo,semanas:q('r_w').value==='d'?1:(+q('r_w').value||4),unDia:q('r_w').value==='d',sesiones:days,borrador:q('r_borr').checked,rpe:q('r_rpe').checked,esf:q('r_esf').checked,indiv:q('r_ind').checked,editada:Date.now(),prevRut:PV||(PVno?'none':'')});
       try{await Store.put('rutinas',newId,data);clearTimeout(dt);Draft.del(dkey);if(!isTpl)days.forEach(d=>saveToLibrary(d.bloques||[]));
+        if(stay){const was=isNew;r0=Object.assign({id:newId},data);isNew=false;dkey='rut-'+newId;FI_RID=newId;base=snap();
+          {const hs=document.querySelectorAll('.modal-h h2'),t=hs[hs.length-1];if(t)t.textContent=nombre;}
+          toast((isTpl?'Programa guardado':'Rutina guardada')+' ✓ Podés seguir editando'+(was&&!isTpl&&!data.indiv?'. Cuando quieras, asignala desde la biblioteca.':''));return;}
         if(isTpl){closeModal();toast('Guardado en Programas → Mis programas');if(S.view==='prog')render();}
-        else if(isNew&&assign&&!data.indiv){toast('Rutina guardada. Ahora elegí a qué categorías va.');setTimeout(()=>openAsig(null,{rutina:newId,cat:after&&after.cat,_rut:Object.assign({id:newId},data)}),60);}
+        else if(assign&&!data.indiv){toast('Rutina guardada. Ahora elegí a qué categorías va.');setTimeout(()=>openAsig(null,{rutina:newId,cat:after&&after.cat,_rut:Object.assign({id:newId},data)}),60);}
         else if(days.some(d=>(d.bloques||[]).some(b=>(b.ejercicios||[]).some(e=>!e.n&&e.g)))){closeModal();toast('Rutina guardada. Los renglones que faltan completar quedan con su guía para cuando la sigas.');}
         else if(isNew){closeModal();toast(data.indiv?'Rutina individual guardada en la biblioteca. Asignala desde la ficha del jugador cuando quieras.':'Rutina guardada en la biblioteca (sin asignar). Cuando quieras, tocá “Asignar”.');}
         else{closeModal();toast('Rutina guardada');}
       }catch(e){}
     };
-    q('r_save').onclick=()=>doSave(false);
+    q('r_save').onclick=()=>doSave(false,true);
+    q('r_save_close').onclick=()=>doSave(false);
     if(q('r_save_as'))q('r_save_as').onclick=()=>doSave(true);
     /* las individuales se asignan desde la ficha del jugador: el botón "Guardar y asignar" no aplica */
     {const ib=q('r_ind'),sa=q('r_save_as');if(ib&&sa){const f=()=>{sa.hidden=ib.checked||isTpl;};f();ib.addEventListener('change',f);}}
