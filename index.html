@@ -1406,7 +1406,7 @@ body.ro .modal-b input::placeholder,body.ro .modal-b textarea::placeholder{color
       <div class="bk"><button class="btn-side" type="button" id="expBtn">Descargar respaldo</button><button class="btn-side" type="button" id="impBtn">Importar</button></div>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
       <button class="btn-side theme-btn" type="button" id="themeBtn"></button>
-      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 28 dic 2026 · días de carrera</div>
+      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 28 dic 2026 · carreras con dibujo de la cancha</div>
       <div class="status" id="status"><i></i><span>Conectando…</span></div>
     </div>
   </aside>
@@ -3698,13 +3698,13 @@ const runDur=s=>{s=+s||0;if(s<60)return fmtN(s)+'"';const m=Math.floor(s/60),r=M
 const runMid=(a,b)=>Math.round((a+b)/2/2.5)*2.5;
 function runBase(R,keepPct){const rows=runRows(R.t,R.p,R.f);if(R.i==null||R.i>=rows.length)R.i=Math.min(rows.length-1,R.t==='hl'?2:1);const x=rows[R.i];
   const pct=runHasPct(R.t)?(keepPct&&R.sem&&R.sem[0]&&R.sem[0].pct>=x[2]&&R.sem[0].pct<=x[3]?R.sem[0].pct:runMid(x[2],x[3])):0;
-  const pr=R.p==='act'&&R.t!=='ts'&&x[4]?runMid(x[4],x[5]):0;return {c:Math.round((x[6]+x[7])/2),s:x[8],w:x[0],r:x[1],pct,pr};}
+  const pr=R.p==='act'&&R.t!=='ts'&&x[4]?runMid(x[4],x[5]):0;return {c:x[6],s:x[8],w:x[0],r:x[1],pct,pr};}
 function runFix(R,weeks){R.sem=R.sem||[];const b=R.sem[0]||runBase(R);while(R.sem.length<weeks)R.sem.push(Object.assign({},R.sem[R.sem.length-1]||b));if(R.sem.length>weeks)R.sem.length=weeks;return R;}
 function runNew(weeks){const R={t:'hl',p:'pas',f:'int',i:2,D:28,gir:true,nota:''};R.sem=[runBase(R)];return runFix(R,weeks);}
 /* cuánto hace un jugador con vIFT v en la semana k */
 function runCalc(R,k,v){const W=(R.sem||[])[k]||(R.sem||[])[0]||{};if(!runHasPct(R.t)||!(v>0))return null;
   const vs=v/3.6*W.pct/100,dist=vs*W.w,D=+R.D||0;const o={vs,kmh:v*W.pct/100,dist};
-  if(D){const n=R.gir!==false?vs*W.w/(D+0.7*vs):dist/D;o.can=Math.floor(n*2)/2;o.cada=o.can?W.w/o.can:0;}
+  if(D){const g=R.gir!==false?0.7*vs:0,lap=D+g,n=dist/lap;let full=Math.floor(n),ext=Math.round((n-full)*lap);if(ext<0)ext=0;if(ext>=D){full++;ext=0;}o.can=full;o.ext=ext;o.m=full*D+ext;o.cada=lap/vs;o.cono=ext?(full%2?'de la línea de enfrente':'de la línea de salida'):'';}
   if(R.p==='act'&&W.pr)o.rest=v/3.6*W.pr/100*W.r;
   if(runByMin(R.t))o.n=Math.max(1,Math.floor(W.c*60/(W.w+W.r)));return o;}
 function runStruct(R,k){const W=(R.sem||[])[k]||(R.sem||[])[0]||{};const rows=runRows(R.t,R.p,R.f);const x=rows[R.i]||rows[0];const ps=R.p==='act'?'activa':'pasiva';
@@ -3713,10 +3713,10 @@ function runStruct(R,k){const W=(R.sem||[])[k]||(R.sem||[])[0]||{};const rows=ru
   if(R.t==='rst'||R.t==='sit')return W.c+' × '+runDur(W.w)+' '+(R.f==='sext'?'submáximo':'a fondo')+' con '+runDur(W.r)+' de pausa '+ps+ser;
   return W.c+' × '+runDur(W.w)+' con '+runDur(W.r)+' de pausa '+ps+ser;}
 function runIntTxt(R,k){const W=(R.sem||[])[k]||(R.sem||[])[0]||{};if(!runHasPct(R.t))return R.f==='sext'?'Submáximo':'A fondo';return fmtN(W.pct)+' % vIFT'+(R.p==='act'&&W.pr?' · pausa al '+fmtN(W.pr)+' %':'');}
-function runDonde(R){const D=+R.D||0;return D?(D===28?'Ida y vuelta en la cancha (28 m)':D===14?'Ida y vuelta en media cancha (14 m)':'Ida y vuelta de '+fmtN(D)+' m'):'Línea recta';}
-function runGoalTxt(R,o){if(!o)return '';const D=+R.D||0;return D?(fmtN(o.can)+(o.can===1?' cancha':' canchas')):(fmtN(Math.round(o.dist*2)/2)+' m');}
+function runDonde(R){const D=+R.D||0;return D?(D===28?'Cancha de 28 m (cada largo cuenta 1)':D===14?'Media cancha de 14 m (cada largo cuenta 1)':'Tramos de '+fmtN(D)+' m (cada largo cuenta 1)'):'Línea recta';}
+function runGoalTxt(R,o){if(!o)return '';const D=+R.D||0;return D?((o.can?o.can+(o.can===1?' cancha':' canchas'):'')+(o.ext?(o.can?' + ':'')+o.ext+' m':'')||'0'):(fmtN(Math.round(o.dist))+' m');}
 /* ---- editor ---- */
-function runEdHtml(R,weeks){runFix(R,weeks);const rows=runRows(R.t,R.p,R.f),x=rows[R.i]||rows[0],W0=R.sem[0],hp=runHasPct(R.t),act=R.p==='act'&&R.t!=='ts';
+function runEdHtml(R,weeks){runFix(R,weeks);const rows=runRows(R.t,R.p,R.f),x=rows[R.i]||rows[0],_bs=(R.bs=x[10]),W0=R.sem[0],hp=runHasPct(R.t),act=R.p==='act'&&R.t!=='ts';
   const opt=(v,l,on,extra)=>'<option value="'+v+'"'+(on?' selected':'')+(extra||'')+'>'+l+'</option>';
   const fit=rows.map((y,i)=>({y,i})).filter(o=>!hp||(W0.pct>=o.y[2]&&W0.pct<=o.y[3]));const showRows=fit.length?fit:rows.map((y,i)=>({y,i}));
   let pcts=[];if(hp){for(let p=60;p<=130;p+=2.5)pcts.push(p);}
@@ -3728,7 +3728,7 @@ function runEdHtml(R,weeks){runFix(R,weeks);const rows=runRows(R.t,R.p,R.f),x=ro
     '<label class="field"><span>Trabajo : pausa</span><select data-rf="i">'+showRows.map(o=>opt(o.i,runDur(o.y[0])+' : '+(R.t==='sit'||R.t==='rst'?(R.t==='rst'?'<':(R.f==='sint'?'>':'<'))+runDur(o.y[1]):runDur(o.y[1]))+(hp&&R.t==='ts'?' · '+fmtN(o.y[2])+'–'+fmtN(o.y[3])+' %':''),o.i===R.i)).join('')+'</select></label>'+
     (hp?'<label class="field"><span>Intensidad (% vIFT)</span><select data-rf="pct"><optgroup label="Recomendado">'+pcts.filter(inR).map(p=>opt(p,fmtN(p)+' %',p===W0.pct)).join('')+'</optgroup><optgroup label="Otras">'+pcts.filter(p=>!inR(p)).map(p=>opt(p,fmtN(p)+' %',p===W0.pct)).join('')+'</optgroup></select></label>':'')+
     (act&&hp?'<label class="field"><span>Pausa activa (% vIFT)</span><select data-rf="pr">'+[30,35,40,45,50,55,60,65,70].map(p=>opt(p,p+' %'+(p>=x[4]&&p<=x[5]?' ✓':''),p===W0.pr)).join('')+'</select></label>':'')+
-    '<label class="field"><span>Dónde</span><select data-rf="D">'+[[0,'Línea recta'],[28,'Cancha (ida y vuelta 28 m)'],[14,'Media cancha (14 m)'],[20,'Ida y vuelta 20 m'],[40,'Ida y vuelta 40 m'],[10,'Ida y vuelta 10 m']].map(o=>opt(o[0],o[1],+R.D===o[0])).join('')+'</select></label></div>';
+    '<label class="field"><span>Dónde</span><select data-rf="D">'+[[0,'Línea recta'],[28,'Cancha (28 m · cada largo cuenta 1)'],[14,'Media cancha (14 m · cada largo cuenta 1)'],[20,'Tramos de 20 m'],[40,'Tramos de 40 m'],[10,'Tramos de 10 m']].map(o=>opt(o[0],o[1],+R.D===o[0])).join('')+'</select></label></div>';
   if(+R.D&&hp)h+='<label class="check run-gir"><input type="checkbox" data-rf="gir"'+(R.gir!==false?' checked':'')+'> Descontar los giros (0,7" por cambio de dirección)</label>';
   h+='<div class="run-rec">Recomendado para <b>'+RUN_T[R.t]+(R.t==='ts'||R.t==='rst'?'':' · '+(R.p==='act'?'pausa activa':'pausa pasiva')+' · '+RUN_F[R.f].toLowerCase())+'</b>: '+
     (hp?'<b>'+fmtN(x[2])+'–'+fmtN(x[3])+' % de la vIFT</b>'+(act&&x[4]?', pausa activa al '+x[4]+'–'+x[5]+' %':''):'<b>'+(R.f==='sext'?'submáximo':'a fondo (all-out)')+'</b>')+
@@ -3777,7 +3777,7 @@ function runGroup(R,ctx){ctx=ctx||{};
     let t='<div class="rt-hd"><div><div class="rt-ey">'+esc(ey)+'</div><div class="rt-h">'+esc(RUN_T[R.t])+'</div></div><div class="rt-brand"><img src="icon-tp-192.png" alt=""><span><b>Training<span>Pro</span></b><small>'+esc(RUN_T[R.t])+'</small></span></div></div>'+
       '<div class="rt-wrap" style="margin-bottom:10px"><table class="hp-t"><thead><tr><th>Estructura</th><th>Intensidad</th><th>Dónde</th></tr></thead><tbody><tr><td style="white-space:normal">'+esc(runStruct(R,st.k))+'</td><td>'+esc(runIntTxt(R,st.k))+'</td><td>'+esc(runDonde(R))+'</td></tr></tbody></table></div>';
     if(rows.length)t+='<div class="rt-wrap"><table class="hp-t"><thead><tr><th>Jugador</th><th>vIFT</th><th>Corre a</th><th>'+(D?'Canchas':'Metros')+' por pasada ('+runDur(W.w)+')</th>'+(D?'<th>Cada cancha</th>':'')+(act?'<th>Pausa activa ('+runDur(W.r)+')</th>':'')+'</tr></thead><tbody>'+
-      rows.map(r=>{const o=runCalc(R,st.k,r.v);return '<tr><td>'+esc(r.j.nombre||'')+'</td><td>'+fmtN(r.v)+'</td><td>'+fmtN(Math.round(o.kmh*10)/10)+' km/h</td><td class="hp-big">'+runGoalTxt(R,o)+(D?'<small>≈ '+fmtN(Math.round(o.can*D))+' m</small>':'')+'</td>'+(D?'<td>'+fmtN(Math.round(o.cada*10)/10)+'"</td>':'')+(act?'<td>'+fmtN(Math.round(o.rest))+' m</td>':'')+'</tr>';}).join('')+'</tbody></table></div>';
+      rows.map(r=>{const o=runCalc(R,st.k,r.v);return '<tr><td>'+esc(r.j.nombre||'')+'</td><td>'+fmtN(r.v)+'</td><td>'+fmtN(Math.round(o.kmh*10)/10)+' km/h</td><td class="hp-big">'+runGoalTxt(R,o)+(D?'<small>'+(o.ext?'cono a '+o.ext+' m '+o.cono+' · ':'')+'≈ '+fmtN(o.m)+' m</small>':'')+'</td>'+(D?'<td>'+fmtN(Math.round(o.cada*10)/10)+'"</td>':'')+(act?'<td>'+fmtN(Math.round(o.rest))+' m</td>':'')+'</tr>';}).join('')+'</tbody></table></div>';
     else t+='<p class="tiny">Nadie de '+esc(cat?cat.nombre:'esta categoría')+' tiene el 30-15 cargado (Testeos → Resistencia → 30-15 IFT).</p>';
     if(miss.length&&rows.length)t+='<p class="tiny rt-miss">Sin 30-15: '+esc(miss.join(', '))+'</p>';
     ov.innerHTML='<div class="run-box"><div class="run-top"><select data-rgc>'+cats.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===st.cat?' selected':'')+'>'+esc(rtCatLbl(c))+'</option>').join('')+'</select>'+

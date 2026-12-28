@@ -268,7 +268,7 @@ body.has-wa .wrap{padding-bottom:90px}
 .cod-help i{font-style:normal;font-size:20px}
 .cod-go{width:100%;margin-top:14px;padding:13px;font-size:15px}
 .run-c{border-left:5px solid #c2410c;margin-top:10px}.run-t{font-size:12px;font-weight:800;color:#c2410c;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
-.run-l{margin:4px 0;font-size:14px;line-height:1.4}.run-goal{font-size:30px;font-weight:900;color:var(--accent,#00963E);line-height:1.05;margin:8px 0 4px}.run-goal small{display:block;font-size:13px;color:var(--ink-2,#4A544D);font-weight:600}
+.run-goal{font-size:30px;font-weight:900;color:var(--accent,#00963E);line-height:1.05;margin:4px 0 6px}.run-exp{margin:0 0 8px;font-size:15px;line-height:1.45}.run-svg{width:100%;max-width:420px;display:block;margin:4px auto}.run-ft{font-size:12.5px;color:var(--ink-2,#4A544D);line-height:1.4;margin-top:6px}
 .day-b.run{border-color:#c2410c}
 </style>
 </head>
@@ -585,21 +585,44 @@ function rpeCard(a,i,dayName){
 const RUN_T={hl:'HIIT largo',hc:'HIIT corto',ts:'Tempo strides',rst:'Sprints repetidos (RST)',sit:'Sprints largos (SIT)'};
 const runDur=s=>{s=+s||0;if(s<60)return fmtN(s)+'"';const m=Math.floor(s/60),r=Math.round(s%60);return m+"'"+(r?String(r).padStart(2,'0')+'"':'');};
 const runHasPct=t=>t==='hl'||t==='hc'||t==='ts';const runByMin=t=>t==='hc'||t==='ts';
-function atRunHtml(R,k){const W=(R.sem||[])[Math.min(k,(R.sem||[1]).length-1)]||{};const v=+(pfNow().vift||0);const ps=R.p==='act'?'trotando':'caminando o parado';const D=+R.D||0;
-  let h='<div class="card run-c"><div class="run-t">🏃 '+esc(RUN_T[R.t]||'Carrera')+' · cuando quieras esta semana</div>';
-  if(runByMin(R.t)){const n=Math.max(1,Math.floor(W.c*60/(W.w+W.r)));h+='<div class="run-l"><b>'+(W.s>1?W.s+' series de ':'')+W.c+"'</b>: "+runDur(W.w)+' corriendo y '+runDur(W.r)+' '+ps+' (son '+n+' pasadas por serie)'+(W.s>1?'. Entre series, 3 a 5 minutos de pausa.':'.')+'</div>';}
-  else h+='<div class="run-l"><b>'+W.c+' × '+runDur(W.w)+'</b> '+(R.t==='rst'||R.t==='sit'?(R.f==='sext'?'casi a fondo':'a fondo'):'')+' con '+runDur(W.r)+' de pausa '+ps+(W.s>1?' · <b>'+W.s+' series</b>':'')+'</div>';
-  h+='<div class="run-l tiny">'+(D?(D===28?'Ida y vuelta en la cancha (28 m)':D===14?'Ida y vuelta en media cancha':'Ida y vuelta de '+D+' m'):'En línea recta')+'</div>';
-  if(runHasPct(R.t)){
-    if(v>0){const vs=v/3.6*W.pct/100,dist=vs*W.w;let goal,sub;
-      if(D){const n=Math.floor((R.gir!==false?vs*W.w/(D+0.7*vs):dist/D)*2)/2;goal=fmtN(n)+(n===1?' cancha':' canchas');sub='en cada pasada de '+runDur(W.w)+(n?' (una cada '+fmtN(Math.round(W.w/n*10)/10)+' seg)':'');}
-      else{goal=fmtN(Math.round(dist*2)/2)+' m';sub='en cada pasada de '+runDur(W.w);}
-      h+='<div class="run-goal">'+goal+'<small>'+sub+'</small></div>';
-      if(R.p==='act'&&W.pr)h+='<div class="run-l">En la pausa: trotá unos <b>'+fmtN(Math.round(v/3.6*W.pr/100*W.r))+' m</b> en '+runDur(W.r)+'.</div>';
-      h+='<div class="tiny">Intensidad: '+fmtN(W.pct)+' % de tu vIFT ('+fmtN(v)+' km/h). Calculado con tu test 30-15.</div>';}
-    else h+='<div class="run-l">Intensidad: <b>'+fmtN(W.pct)+' % de tu vIFT</b>. Todavía no tenés el test 30-15 cargado: preguntale a tu profe cuánto tenés que recorrer.</div>';}
-  if(R.nota)h+='<div class="run-l">'+esc(R.nota)+'</div>';
-  return h+'<div class="tiny" style="margin-top:6px">No tiene día fijo: hacelo cuando puedas, solo o el mismo día que vas al gimnasio.</div></div>';}
+let RUNSVG=0;
+function runCourtSvg(full,ext,D){const u='r'+(++RUNSVG),W=340,H=215,pad=14,cw=W-2*pad,top=pad+18,ch=H-2*pad-18,sx=cw/D,X=m=>pad+m*sx,cy=top+ch/2,k=ch/15,cl='#7a5a36';
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="run-svg" role="img" aria-label="Dibujo del recorrido"><defs><marker id="'+u+'a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c2410c"/></marker><marker id="'+u+'b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#00963E"/></marker></defs>';
+  s+='<rect x="'+pad+'" y="'+top+'" width="'+cw+'" height="'+ch+'" rx="3" fill="#e9d3b0" stroke="'+cl+'" stroke-width="2"/>';
+  if(D===28){s+='<line x1="'+X(14)+'" y1="'+top+'" x2="'+X(14)+'" y2="'+(top+ch)+'" stroke="'+cl+'" stroke-width="1.5"/><circle cx="'+X(14)+'" cy="'+cy+'" r="'+(1.8*k)+'" fill="none" stroke="'+cl+'" stroke-width="1.5"/>';
+    [0,1].forEach(e=>{const x0=e?X(D):X(0),dir=e?-1:1;s+='<rect x="'+(e?x0-5.8*sx:x0)+'" y="'+(cy-2.45*k)+'" width="'+(5.8*sx)+'" height="'+(4.9*k)+'" fill="#d9b98c" stroke="'+cl+'" stroke-width="1.2"/><path d="M'+x0+','+(cy-6.6*k)+' L'+(x0+dir*1.6*sx)+','+(cy-6.6*k)+' A'+(6.75*sx)+','+(6.75*k)+' 0 0 '+(e?0:1)+' '+(x0+dir*1.6*sx)+','+(cy+6.6*k)+' L'+x0+','+(cy+6.6*k)+'" fill="none" stroke="'+cl+'" stroke-width="1.2"/>';});}
+  else s+='<line x1="'+X(D)+'" y1="'+top+'" x2="'+X(D)+'" y2="'+(top+ch)+'" stroke="'+cl+'" stroke-width="4"/><text x="'+X(D/2)+'" y="'+(top+ch-6)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+cl+'">'+D+' m</text>';
+  s+='<line x1="'+X(0)+'" y1="'+top+'" x2="'+X(0)+'" y2="'+(top+ch)+'" stroke="#00963E" stroke-width="5"/><text x="'+X(0)+'" y="'+(pad+10)+'" font-size="11" font-weight="800" fill="#00963E">SALIDA</text>';
+  const show=full<=4?Array.from({length:full},(_,i)=>i+1):[1,2,'…',full],rows=show.length+(ext?1:0),y=i=>top+ch*(i+1)/(rows+1);
+  show.forEach((n,i)=>{if(n==='…'){s+='<text x="'+X(D/2)+'" y="'+(y(i)+5)+'" text-anchor="middle" font-size="12" font-weight="800" fill="#7c2d12" paint-order="stroke" stroke="#e9d3b0" stroke-width="5">⋮  seguí ida y vuelta  ⋮</text>';return;}
+    const odd=n%2===1,x1=odd?X(0)+8:X(D)-8,x2=odd?X(D)-12:X(0)+12;
+    s+='<line x1="'+x1+'" y1="'+y(i)+'" x2="'+x2+'" y2="'+y(i)+'" stroke="#c2410c" stroke-width="3.5" marker-end="url(#'+u+'a)"/><circle cx="'+X(D/2)+'" cy="'+y(i)+'" r="10" fill="#c2410c"/><text x="'+X(D/2)+'" y="'+(y(i)+4)+'" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">'+n+'</text>';});
+  if(ext){const i=show.length,fromL=full%2===0,x1=fromL?X(0)+8:X(D)-8,xc=fromL?X(ext):X(D-ext),x2=fromL?xc-8:xc+8;
+    s+='<line x1="'+x1+'" y1="'+y(i)+'" x2="'+x2+'" y2="'+y(i)+'" stroke="#00963E" stroke-width="3.5" marker-end="url(#'+u+'b)"/><path d="M'+(xc-7)+','+(y(i)+8)+' L'+xc+','+(y(i)-10)+' L'+(xc+7)+','+(y(i)+8)+' z" fill="#f97316" stroke="#7c2d12" stroke-width="1.2"/><text x="'+((x1+xc)/2)+'" y="'+(y(i)-8)+'" text-anchor="middle" font-size="12" font-weight="900" fill="#00963E" paint-order="stroke" stroke="#e9d3b0" stroke-width="4">'+ext+' m</text>';}
+  return s+'</svg>';}
+function runLineSvg(label){const u='r'+(++RUNSVG);return '<svg viewBox="0 0 340 90" class="run-svg" role="img" aria-label="Dibujo del recorrido"><defs><marker id="'+u+'a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c2410c"/></marker></defs><rect x="6" y="20" width="328" height="50" rx="6" fill="#dfe9e2"/><line x1="22" y1="20" x2="22" y2="70" stroke="#00963E" stroke-width="5"/><text x="16" y="14" font-size="11" font-weight="800" fill="#00963E">SALIDA</text><line x1="30" y1="45" x2="300" y2="45" stroke="#c2410c" stroke-width="4" marker-end="url(#'+u+'a)"/><text x="165" y="37" text-anchor="middle" font-size="13" font-weight="900" fill="#c2410c">'+esc(label)+'</text></svg>';}
+function atRunHtml(R,k){const W=(R.sem||[])[Math.min(k,(R.sem||[1]).length-1)]||{};const v=+(pfNow().vift||0);const D=+R.D||0;
+  const sprint=R.t==='rst'||R.t==='sit',hp=runHasPct(R.t),act=R.p==='act'&&R.t!=='ts',bs=String(R.bs||(sprint?'5-10':'3-5')).replace('-',' a ');
+  const DL=x=>{x=+x||0;if(x<60)return fmtN(x)+(x===1?' segundo':' segundos');const m=Math.floor(x/60),r=Math.round(x%60);return r?m+"' "+r+'"':m+(m===1?' minuto':' minutos');};const reps=runByMin(R.t)?Math.max(1,Math.floor(W.c*60/(W.w+W.r))):W.c;
+  let goal='',sub='',full=0,ext=0,m=0,cada=0,ok=hp&&v>0;
+  if(ok){const vs=v/3.6*W.pct/100,dist=vs*W.w;if(D){const g=R.gir!==false?0.7*vs:0,lap=D+g,n=dist/lap;full=Math.floor(n);ext=Math.round((n-full)*lap);if(ext>=D){full++;ext=0;}cada=lap/vs;
+      goal=(full?full+(full===1?' cancha':' canchas'):'')+(ext?(full?' + ':'')+ext+' m':'');}else{m=Math.round(dist);goal=fmtN(m)+' m';}}
+  else if(sprint)goal=R.f==='sext'?'Casi a fondo':'A fondo';else goal=fmtN(W.pct)+' % de tu vIFT';
+  let t='';
+  if(sprint)t+='Hacé un <b>pique de '+DL(W.w)+(R.f==='sext'?' casi a fondo</b> (fuerte, sin llegar al máximo)':' a fondo</b>, lo más rápido que puedas')+'. ';
+  else if(ok)t+='Corré <b>'+goal+'</b>'+(D&&ext?' (hasta tu cono)':'')+' en <b>'+DL(W.w)+'</b>'+(D&&full>4?' (una cancha cada '+fmtN(Math.round(cada))+' segundos más o menos)':'')+'. ';
+  else t+='Corré <b>'+DL(W.w)+'</b> al <b>'+fmtN(W.pct)+' % de tu velocidad del 30-15</b>. ';
+  if(act&&ok&&W.pr)t+='En la pausa de <b>'+DL(W.r)+'</b>, trotá suave unos <b>'+fmtN(Math.round(v/3.6*W.pr/100*W.r))+' m</b> y volvé a salir. ';
+  else t+='Descansá <b>'+DL(W.r)+'</b> '+(act?'trotando suave':'caminando')+' y volvé a salir. ';
+  t+='Hacelo <b>'+reps+(reps===1?' vez':' veces')+'</b>'+(runByMin(R.t)?' (son '+W.c+' minutos)':'')+'.';
+  t+=W.s>1?'<br>Cuando termines, descansá <b>'+bs+' minutos</b> y hacé <b>'+(W.s-1)+(W.s===2?' serie más':' series más')+'</b> igual.':' Es una sola serie.';
+  let svg='';if(sprint)svg=runLineSvg('¡'+runDur(W.w)+(R.f==='sext'?' FUERTE!':' A FONDO!'));else if(ok)svg=D?runCourtSvg(full,ext,D):runLineSvg(goal+' en '+runDur(W.w));
+  let ft=[];if(ok&&D&&ext)ft.push('Poné un cono a '+ext+' m '+(full%2?'de la línea de enfrente':'de la línea donde arrancás')+'.');
+  if(D&&!sprint)ft.push('Una cancha = un largo de '+D+' m (ida 1, vuelta 2, vuelve a salir 3…).');
+  if(sprint)ft.push(D?'Ida y vuelta en '+D+' m, pero sin distancia objetivo: cada pique es al máximo.':'En línea recta. Acá no hay distancia: cada pique es al máximo.');
+  if(ok)ft.push('Intensidad: '+fmtN(W.pct)+' % de tu vIFT ('+fmtN(v)+' km/h) · test 30-15.');else if(hp)ft.push('Todavía no tenés el test 30-15 cargado: preguntale a tu profe cuánto tenés que recorrer.');
+  if(R.nota)ft.push(esc(R.nota));ft.push('No tiene día fijo: hacelo cuando puedas, solo o el mismo día que vas al gimnasio.');
+  return '<div class="card run-c"><div class="run-t">🏃 '+esc(RUN_T[R.t]||'Carrera')+(act?' · pausa activa':'')+'</div><div class="run-goal">'+goal+'</div><p class="run-exp">'+t+'</p>'+svg+'<div class="run-ft">'+ft.join('<br>')+'</div></div>';}
 function rutView(c){
   const list=asigFor(c.id);const cur=list.filter(a=>a.desde<=TODAY);const prox=list.filter(a=>a.desde>TODAY);
   if(!list.length)return '<div class="empty"><b>Todavía no hay rutina</b></div>';
