@@ -1346,7 +1346,7 @@ body.ro .modal-b input::placeholder,body.ro .modal-b textarea::placeholder{color
 .ft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
 .ft-g{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface)}
 .ft-h{display:flex;gap:6px;align-items:baseline;margin-bottom:4px}.ft-h .dl{margin-left:auto}
-.ft-r{display:flex;gap:8px;align-items:baseline;width:100%;border:0;background:none;padding:4px 0;border-top:1px solid var(--line);text-align:left;color:inherit}
+.ft-r{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;width:100%;border:0;background:none;padding:4px 0;border-top:1px solid var(--line);text-align:left;color:inherit}
 .ft-r small{color:var(--ink-3);font-size:11.5px}.ft-r small:last-child{margin-left:auto}
 /* caja de herramientas */
 .cj-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
@@ -1409,7 +1409,7 @@ body.ro .modal-b input::placeholder,body.ro .modal-b textarea::placeholder{color
       <div class="bk"><button class="btn-side" type="button" id="expBtn">Descargar respaldo</button><button class="btn-side" type="button" id="impBtn">Importar</button></div>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
       <button class="btn-side theme-btn" type="button" id="themeBtn"></button>
-      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 28 dic 2026 · complejidad de ejercicios por color</div>
+      <div class="ver" title="Si no ves esta fecha, recargá la página">Versión 29 dic 2026 · VAM y VO₂máx estimado del 30-15</div>
       <div class="status" id="status"><i></i><span>Conectando…</span></div>
     </div>
   </aside>
@@ -4694,6 +4694,14 @@ function openPer(jid,k,ui){
     });});
 }
 /* ---------- testeos del jugador (los mismos de la pestaña Testeos) ---------- */
+/* VO2máx estimado con el 30-15 IFT (fórmula de Buchheit: sexo, edad, peso y vIFT) */
+function ageAt(nac,f){if(!nac)return null;const b=pISO(nac),t=pISO(f||TODAY);let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a>0&&a<100?a:null;}
+function vo2Est(j,v,bw,f){v=+v;if(!(v>0)||!j)return {miss:'vIFT'};const ap=(typeof jugDatosApp==='function'?jugDatosApp(j.id):{})||{};
+  const sx=j.sexo||fiSexo(j)||catRama(S.cats.find(c=>c.id===j.cat));const a=ageAt(j.nac||j.nacimiento||ap.nac,f);const p=+bw||+j.peso||+ap.pc||null;
+  const miss=[a==null?'fecha de nacimiento':'',p?'':'peso'].filter(Boolean);if(miss.length)return {miss:miss.join(' y ')};
+  const G=sx==='f'?2:1;return {v:Math.round((28.3-2.15*G-0.741*a-0.0357*p+0.0586*a*v+1.03*v)*10)/10,a,p,sx};}
+const vamTxt=v=>'VAM ≈ '+fmtN(Math.round(v/1.2*10)/10)+' km/h';
+function vo2Txt(j,v,bw,f){const r=vo2Est(j,v,bw,f);return r.v!=null?'VO₂máx ≈ '+fmtN(r.v)+' ml/kg/min':'VO₂máx: falta '+r.miss;}
 function fichaTesBlock(jid){
   const T=S.tes.filter((t,i,arr)=>t.valores&&t.valores[jid]!=null&&arr.findIndex(x=>x.id===t.id)===i).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
   const G={};T.forEach(t=>{(G[t.ejercicio]=G[t.ejercicio]||{n:t.nombre||t.ejercicio,u:t.unidad||'',low:!!t.menorMejor,l:[]}).l.push(t);});
@@ -4702,7 +4710,7 @@ function fichaTesBlock(jid){
     '<span class="grow"></span>'+(RO?'':'<button class="linkish" data-ftnew>+ Cargar</button>')+(T.length?'<button class="linkish" data-fmore="tes">+ información</button>':'')+'</div>';
   if(T.length)h+='<div class="fi-more" data-more="tes" hidden><div class="ft-grid">'+Object.keys(G).map(k=>{const g=G[k];const L=g.l;const d=L.length>1?L[0].valores[jid]-L[1].valores[jid]:null;
     return '<div class="ft-g"><div class="ft-h"><b>'+esc(g.n)+'</b><span class="tiny">'+esc(g.u)+'</span>'+(d?'<span class="dl '+((g.low?-d:d)>0?'g':'b')+'">'+(d>0?'▲ +':'▼ −')+fmtN(Math.round(Math.abs(d)*100)/100)+'</span>':'')+'</div>'+
-      L.map(t=>'<button type="button" class="ft-r" data-ftopen="'+esc(t.id)+'"><span class="mono"><b>'+fmtN(t.valores[jid])+'</b> '+esc(g.u)+'</span>'+(t.reps&&t.reps[jid]>1?'<small>'+fmtN(t.carga[jid])+' kg × '+t.reps[jid]+'</small>':'')+'<small>'+esc(fmtD(t.fecha,{day:'numeric',month:'short',year:'numeric'}))+'</small></button>').join('')+'</div>';}).join('')+'</div>'+
+      L.map(t=>'<button type="button" class="ft-r" data-ftopen="'+esc(t.id)+'"><span class="mono"><b>'+fmtN(t.valores[jid])+'</b> '+esc(g.u)+'</span>'+(t.reps&&t.reps[jid]>1?'<small>'+fmtN(t.carga[jid])+' kg × '+t.reps[jid]+'</small>':'')+(t.ejercicio==='ift-30-15'&&+t.valores[jid]>0?'<small class="ft-vo">'+esc(vamTxt(t.valores[jid]))+' · '+esc(vo2Txt(S.jug.find(x=>x.id===jid),t.valores[jid],bwOf(jid,t),t.fecha))+'</small>':'')+'<small>'+esc(fmtD(t.fecha,{day:'numeric',month:'short',year:'numeric'}))+'</small></button>').join('')+'</div>';}).join('')+'</div>'+
     '<p class="tiny" style="margin:6px 0 0">Son los mismos de la pestaña Testeos: lo que cargues acá aparece allá y al revés.</p></div>';
   return h;
 }
@@ -4953,7 +4961,7 @@ function vTests(){
     h+='<tr><td class="c-name">'+esc(j.nombre)+'</td>'+bwTd+'<td class="tiny c-date">'+esc(fmtD(last.t.fecha,{day:'numeric',month:'short'}))+'</td>';
     if(kg){
       h+='<td class="r mono lift" data-l="Levantó">'+lift(last)+xrm(last)+'</td><td class="r mono" data-l="1RM"><b class="rm-big">'+rmTxt(last)+'</b></td>';
-    } else h+='<td class="r mono" data-l="Marca"><b>'+esc(fmtN(last.v))+'</b> '+esc(ex.u)+(ex.k==='ift-30-15'&&+last.v>0?'<span class="ints-t">VAM ≈ '+fmtN(Math.round(last.v/1.2*10)/10)+' km/h</span>':'')+(last.it?'<span class="ints-t">'+(last.t.calc==='mejor'?'mejor de ':'prom. de ')+last.it.map(fmtN).join(' · ')+'</span>':'')+'</td>';
+    } else h+='<td class="r mono" data-l="Marca"><b>'+esc(fmtN(last.v))+'</b> '+esc(ex.u)+(ex.k==='ift-30-15'&&+last.v>0?'<span class="ints-t">'+vamTxt(last.v)+'</span><span class="ints-t" title="Estimado con sexo, edad, peso y vIFT (Buchheit)">'+esc(vo2Txt(j,last.v,bw,last.t.fecha))+'</span>':'')+(last.it?'<span class="ints-t">'+(last.t.calc==='mejor'?'mejor de ':'prom. de ')+last.it.map(fmtN).join(' · ')+'</span>':'')+'</td>';
     if(relCol){
       const rv=kg?last.ratio:(ev&&ev.rel!=null?ev.rel:(bw?last.v/bw:null));
       h+='<td class="r mono" data-l="Fuerza relativa">'+(rv!=null?'<b class="ratio">'+rv.toFixed(2)+'×</b>':'–')+'</td>';
